@@ -73,7 +73,7 @@ public:
         return true;
     }
 
-    /// Creates or attaches client message queue
+    /// Creates or attaches message queue
     /// \param params structure containing message queue parameters
     bool OpenMessageQueue(const MessageQueueParams& params) {
         return OpenMessageQueue(params, [] { return false; });

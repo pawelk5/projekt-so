@@ -127,7 +127,7 @@ bool ClientProc::pCreateReplyMQ(std::function<ClientMQ(pid_t, bool, const std::f
 
 bool ClientProc::pCreateAttractionReplyMQ(short attractionID) {
     m_clientQueue = GetClientAttractionMQ(getpid(), attractionID, true, [this] {
-        if (errno == ENOSPC) {
+        if (errno == ENOSPC || errno == ENFILE || errno == ENOMEM) {
             pLogMessage("BLAD: Za duzo kolejek komunikatow w systemie!");
             return true;
         }
