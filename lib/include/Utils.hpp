@@ -22,7 +22,7 @@ bool CreateEmptyFile(const std::string& filepath);
 
 /// Creates timespec struct
 /// \param add number of seconds added to current time
-timespec CreateTimestamp(int add = 0);
+timespec CreateTimestamp(float add = 0.f);
 
 /// Creates timespec struct
 /// \param t seconds since Unix epoch

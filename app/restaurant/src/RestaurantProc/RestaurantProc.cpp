@@ -82,7 +82,7 @@ void RestaurantProc::pInitImpl() {
 }
 
 void RestaurantProc::pHandleRestaurantMQ() {
-    auto clientMsg = m_restaurantMQ->ReceiveMessage(true, DEFAULT_MQ_TIMEOUT);
+    auto clientMsg = m_restaurantMQ->ReceiveMessage(true, SHORT_EXCHANGE_TIMEOUT);
     if (!clientMsg)
         return;
 
@@ -196,7 +196,7 @@ bool RestaurantProc::pRegisterClient(const RestaurantMQMessage& message, std::sh
         if (!allowed)
             return true;
 
-        auto msg = m_replyMQ->ReceiveMessage(true, DEFAULT_MQ_TIMEOUT);
+        auto msg = m_replyMQ->ReceiveMessage(true, SHORT_EXCHANGE_TIMEOUT);
 
         // no ack message
         if (!msg)
@@ -225,7 +225,7 @@ bool RestaurantProc::pSendReply(pid_t pid, const ClientMQMessage& msg) {
                 return true;
             }
             return false;
-        }, true, 0, DEFAULT_MQ_TIMEOUT);
+        }, true, 0, SHORT_EXCHANGE_TIMEOUT);
 }
 
 bool RestaurantProc::pCreateReplyMQ(pid_t pid) {
@@ -271,7 +271,7 @@ void RestaurantProc::pSendBill(pid_t pid) {
         if (!pSendReply(pid, replyMsg))
             throw std::runtime_error("Nie mozna bylo wyslac odpowiedzi do klienta (restauracja)!");
 
-        auto msg = m_replyMQ->ReceiveMessage(true, DEFAULT_MQ_TIMEOUT);
+        auto msg = m_replyMQ->ReceiveMessage(true, SHORT_EXCHANGE_TIMEOUT);
         // no ack message
         if (!msg)
             throw std::runtime_error("Klient nie wyslal potwierdzenia rachunku (restauracja)!");

@@ -114,13 +114,13 @@ public:
     /// \param timeout timeout in seconds. if equal to -1 the function will wait (in blocking mode) or work in non-blocking manner
     /// \returns false if message queue is not initialized or timed out/interrupted or message was handled by errorHandler
     /// \throws if error occurs while sending a message and is not handled by errorHandler
-    bool SendMessage(const MessageType& msg, const std::function<bool()>& errorHandler, bool retryOnInterrupt = true, int priority = 0, int timeout = -1) {
-        if (m_msqID == -1 || timeout < -1)
+    bool SendMessage(const MessageType& msg, const std::function<bool()>& errorHandler, bool retryOnInterrupt = true, int priority = 0, float timeout = -1.f) {
+        if (m_msqID == -1 || timeout < -1.f)
             return false;
 
         int result = 0;
         do {
-            if (timeout >= 0) {
+            if (timeout >= 0.f) {
                 auto ts = CreateTimestamp(timeout);
                 result = mq_timedsend(m_msqID, (char*)(&msg), sizeof(msg), priority, &ts);
             }
@@ -151,7 +151,7 @@ public:
     /// \param timeout timeout in seconds. if equal to -1 the function will wait (in blocking mode) or work in non-blocking manner
     /// \returns false if message queue is not initialized or timed out/interrupted or message was handled by errorHandler
     /// \throws if error occurs while sending a message and is not handled by errorHandler
-    bool SendMessage(const MessageType& msg, bool retryOnInterrupt = true, int priority = 0, int timeout = -1) {
+    bool SendMessage(const MessageType& msg, bool retryOnInterrupt = true, int priority = 0, float timeout = -1.f) {
         return SendMessage(msg, [] { return false; }, retryOnInterrupt, priority, timeout);
     }
 
@@ -160,15 +160,15 @@ public:
     /// \param timeout timeout in seconds. if equal to -1 the function will wait (in blocking mode) or work in non-blocking manner
     /// \returns pointer to message or nullptr if timed out/interrupted
     /// \throws if error occurs while receiving a message
-    std::shared_ptr<MessageType> ReceiveMessage(bool retryOnInterrupt = true, int timeout = -1) {
-        if (m_msqID == -1 || timeout < -1)
+    std::shared_ptr<MessageType> ReceiveMessage(bool retryOnInterrupt = true, float timeout = -1.f) {
+        if (m_msqID == -1 || timeout < -1.f)
             return nullptr;
 
         auto dst = std::make_shared<MessageType>();
         int result = 0;
         auto ts = CreateTimestamp(timeout);
         do {
-            if (timeout > 0) {
+            if (timeout > 0.f) {
                 result = mq_timedreceive(m_msqID, (char*)(&(*dst)), sizeof(MessageType), NULL, &ts);
             }
             else {

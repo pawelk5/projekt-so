@@ -43,8 +43,12 @@ constexpr float VIP_PROB = 0.01;
 constexpr float CHILD_PROB = 0.6;
 constexpr int CLIENT_SPAWN_TIME_MIN = 2500;
 constexpr int CLIENT_SPAWN_TIME_MAX = 25000;
-constexpr int CLIENT_MQ_TIMEOUT = 10;
-constexpr int DEFAULT_MQ_TIMEOUT = 2;
+constexpr float CLIENT_MQ_TIMEOUT = 10.f;
+constexpr float SHORT_EXCHANGE_TIMEOUT = 1.f;
+
+constexpr int TIME_START = 0;
+constexpr int TIME_END = 15000;
+constexpr int TIME_SCALE = 1;
 
 #endif
 
@@ -57,8 +61,8 @@ constexpr std::array<const char*, 5> logFileNames {
 };
 
 /// CONFIG CHECK
-static_assert(CLIENT_MQ_TIMEOUT >= 0, "czas timeoutu klienta w kolejce jest mniejszy od zera!");
-static_assert(DEFAULT_MQ_TIMEOUT >= 0, "czas timeoutu kas/atrakcji jest mniejszy od zera!");
+static_assert(CLIENT_MQ_TIMEOUT >= 0.f, "czas timeoutu klienta w kolejce jest mniejszy od zera!");
+static_assert(SHORT_EXCHANGE_TIMEOUT >= 0.f, "czas timeoutu kas/atrakcji jest mniejszy od zera!");
 
 static_assert(CLIENT_SPAWN_TIME_MIN > 0, "minimalny czas tworzenia klientow musi byc wiekszy od 0");
 static_assert(CLIENT_SPAWN_TIME_MIN <= CLIENT_SPAWN_TIME_MAX, "minimalny czas tworzenia klientow jest wiekszy od maksymalnego czasu");
@@ -73,3 +77,8 @@ static_assert(CHILD_PROB >= 0, "prawdopodobienstwo bycia klientem vip musi byc w
 static_assert(DEFAULT_MAX_MSQ_SIZE > 0, "rozmiar kolejek komunikatow musi byc wiekszy od 0");
 static_assert(DEFAULT_MIN_MSQ_SIZE > 0, "rozmiar kolejek komunikatow musi byc wiekszy od 0");
 static_assert(LOGGER_MESSAGE_MAX_LENGTH > 0, "dlugosc wiadomosci loggera musi byc wieksza od 0");
+
+static_assert(TIME_START >= 0, "czas otwarcia musi być większy od zera!");
+static_assert(TIME_END >= 0, "czas zamknięcia musi być większy od zera!");
+static_assert(TIME_START < TIME_END, "czas zamknięcia większy od czasu otwarcia!");
+static_assert(TIME_SCALE >= 1, "skalowanie czasu większe bądź równe 1!");

@@ -10,6 +10,8 @@
 #include <iostream>
 #include <unistd.h>
 
+constexpr int NANOSEC_TO_SEC = 1000000000;
+
 bool CreateEmptyFile(const std::string& filepath) {
     int file = open(filepath.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0600);
     if (file == -1) {
@@ -21,8 +23,8 @@ bool CreateEmptyFile(const std::string& filepath) {
     return true;
 }
 
-timespec CreateTimestamp(int add) {
-    return timespec{ .tv_sec = time(NULL) + add , .tv_nsec = 0 };
+timespec CreateTimestamp(float add) {
+    return timespec{ .tv_sec = time(NULL) + int(add), .tv_nsec = int( (add - (float)int(add)) * NANOSEC_TO_SEC) };
 }
 
 timespec CreateTimestampT(time_t t) {
