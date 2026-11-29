@@ -33,7 +33,7 @@ constexpr float VIP_PROB = 0.01;
 constexpr float CHILD_PROB = 0.6;
 constexpr int CLIENT_SPAWN_TIME_MIN = 100;
 constexpr int CLIENT_SPAWN_TIME_MAX = 250;
-constexpr int CLIENT_MQ_TIMEOUT = 10;
+constexpr int r_CLIENT_MQ_TIMEOUT = 10;
 constexpr int DEFAULT_MQ_TIMEOUT = 2;
 
 #else
@@ -48,7 +48,7 @@ constexpr float SHORT_EXCHANGE_TIMEOUT = 1.f;
 
 constexpr int TIME_START = 0;
 constexpr int TIME_END = 15000;
-constexpr int TIME_SCALE = 1;
+constexpr float TIME_SCALE = 5.f;
 
 #endif
 
@@ -81,4 +81,7 @@ static_assert(LOGGER_MESSAGE_MAX_LENGTH > 0, "dlugosc wiadomosci loggera musi by
 static_assert(TIME_START >= 0, "czas otwarcia musi być większy od zera!");
 static_assert(TIME_END >= 0, "czas zamknięcia musi być większy od zera!");
 static_assert(TIME_START < TIME_END, "czas zamknięcia większy od czasu otwarcia!");
-static_assert(TIME_SCALE >= 1, "skalowanie czasu większe bądź równe 1!");
+static_assert(TIME_SCALE >= 1.f, "skalowanie czasu większe bądź równe 1!");
+
+constexpr float r_CLIENT_MQ_TIMEOUT = CLIENT_MQ_TIMEOUT / TIME_SCALE;
+constexpr float r_SHORT_EXCHANGE_TIMEOUT = SHORT_EXCHANGE_TIMEOUT / TIME_SCALE;

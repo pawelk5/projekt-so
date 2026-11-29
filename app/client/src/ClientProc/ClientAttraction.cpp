@@ -28,7 +28,7 @@ int ClientProc::pEnterAttraction(int attractionID) {
     
     m_semaphoreArray->GetSemaphore((uint16_t)MainSemaphoreArray::AttractionEvent1 + attractionID)->Signal();
 
-    auto msg = m_clientQueue->ReceiveMessage(true, CLIENT_MQ_TIMEOUT);
+    auto msg = m_clientQueue->ReceiveMessage(true, r_CLIENT_MQ_TIMEOUT);
     if (!msg)
         return -1;
 

@@ -32,7 +32,7 @@ bool ClientProc::pEnterPark() {
     m_registerMQ = nullptr; 
     m_semaphoreArray->GetSemaphore((uint16_t)MainSemaphoreArray::CashierEvent)->Signal();
 
-    auto msg = m_clientQueue->ReceiveMessage(true, CLIENT_MQ_TIMEOUT);
+    auto msg = m_clientQueue->ReceiveMessage(true, r_CLIENT_MQ_TIMEOUT);
     if (!msg)
         return false;
 
@@ -48,7 +48,7 @@ bool ClientProc::pEnterPark() {
     ackMsg.content = EmptyMessage{};
     ackMsg.senderPID = getpid();
     ackMsg.mType = ClientMessageType::ACK;
-    return m_clientQueue->SendMessage(ackMsg, true, 0, CLIENT_MQ_TIMEOUT);
+    return m_clientQueue->SendMessage(ackMsg, true, 0, r_CLIENT_MQ_TIMEOUT);
 }
 
 void ClientProc::pLeavePark(bool visitedRestaurant) {
@@ -88,7 +88,7 @@ void ClientProc::pLeavePark(bool visitedRestaurant) {
         return;
     }
 
-    auto msg = m_clientQueue->ReceiveMessage(true, CLIENT_MQ_TIMEOUT);
+    auto msg = m_clientQueue->ReceiveMessage(true, r_CLIENT_MQ_TIMEOUT);
     if (!msg) {
         pLogMessage("Wychodzi z parku bez odebrania rachunku (nie mogl stworzyc kolejki odpowiedzi)!");
         return;
@@ -103,7 +103,7 @@ void ClientProc::pLeavePark(bool visitedRestaurant) {
     ackMsg.content = EmptyMessage{};
     ackMsg.senderPID = getpid();
     ackMsg.mType = ClientMessageType::ACK;
-    m_clientQueue->SendMessage(ackMsg, true, 0, CLIENT_MQ_TIMEOUT);
+    m_clientQueue->SendMessage(ackMsg, true, 0, r_CLIENT_MQ_TIMEOUT);
 
     pLogMessage("Wychodzi z parku, placi: " + std::to_string(reply.price));
 }

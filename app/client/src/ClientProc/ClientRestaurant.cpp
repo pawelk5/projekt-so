@@ -65,7 +65,7 @@ bool ClientProc::pEnterRestaurant() {
     
     m_semaphoreArray->GetSemaphore((uint16_t)MainSemaphoreArray::RestaurantEvent)->Signal();
 
-    auto msg = m_clientQueue->ReceiveMessage(true, CLIENT_MQ_TIMEOUT);
+    auto msg = m_clientQueue->ReceiveMessage(true, r_CLIENT_MQ_TIMEOUT);
     if (!msg)
         return false;
 
@@ -81,7 +81,7 @@ bool ClientProc::pEnterRestaurant() {
     ackMsg.content = EmptyMessage{};
     ackMsg.senderPID = getpid();
     ackMsg.mType = ClientMessageType::ACK;
-    if (!m_clientQueue->SendMessage(ackMsg, true, 0, CLIENT_MQ_TIMEOUT))
+    if (!m_clientQueue->SendMessage(ackMsg, true, 0, r_CLIENT_MQ_TIMEOUT))
         return false;
 
     return true;
@@ -115,7 +115,7 @@ void ClientProc::pLeaveRestaurant() {
     if (m_enteredPark || !m_clientQueue)
         return;    
 
-    auto msg = m_clientQueue->ReceiveMessage(true, CLIENT_MQ_TIMEOUT);
+    auto msg = m_clientQueue->ReceiveMessage(true, r_CLIENT_MQ_TIMEOUT);
     if (!msg) {
         pLogMessage("Wychodzi z restauracji, nie mogl otrzymac rachunku!");
         return;
@@ -130,7 +130,7 @@ void ClientProc::pLeaveRestaurant() {
     ackMsg.content = EmptyMessage{};
     ackMsg.senderPID = getpid();
     ackMsg.mType = ClientMessageType::ACK;
-    m_clientQueue->SendMessage(ackMsg, true, 0, CLIENT_MQ_TIMEOUT);
+    m_clientQueue->SendMessage(ackMsg, true, 0, r_CLIENT_MQ_TIMEOUT);
 
     pLogMessage("Wychodzi z restauracji, placi: " + std::to_string(reply.price));
     return;

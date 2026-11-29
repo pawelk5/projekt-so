@@ -113,7 +113,7 @@ void AttractionProc::pHandleAttraction() {
 }
 
 void AttractionProc::pHandleAttractionMQ() {
-    auto clientMsg = m_attractionMQ->ReceiveMessage(true, SHORT_EXCHANGE_TIMEOUT);
+    auto clientMsg = m_attractionMQ->ReceiveMessage(true, r_SHORT_EXCHANGE_TIMEOUT);
     if (!clientMsg)
         return;
 
@@ -229,7 +229,7 @@ bool AttractionProc::pRegisterClient(const AttractionMQMessage& message, std::sh
         if (!allowed)
             return true;
 
-        auto msg = m_replyMQ->ReceiveMessage(true, SHORT_EXCHANGE_TIMEOUT);
+        auto msg = m_replyMQ->ReceiveMessage(true, r_SHORT_EXCHANGE_TIMEOUT);
 
         // no ack message
         if (!msg)
@@ -262,7 +262,7 @@ bool AttractionProc::pSendReply(pid_t pid, const ClientMQMessage& msg) {
                 return true;
             }
             return false;
-        }, true, 0, SHORT_EXCHANGE_TIMEOUT);
+        }, true, 0, r_SHORT_EXCHANGE_TIMEOUT);
 }
 
 void AttractionProc::pCloseImpl() {

@@ -182,7 +182,7 @@ bool ClientProc::pSendRegisterMQMessage(const RegisterMQMessage& msg, bool timeo
             return true;
         }
         return false;
-    }, true, m_data.isVip, timeout ? CLIENT_MQ_TIMEOUT : -1);    
+    }, true, m_data.isVip, timeout ? r_CLIENT_MQ_TIMEOUT : -1);    
 }
 
 bool ClientProc::pSendAttractionMQMessage(const AttractionMQMessage& msg, bool timeout) {
@@ -192,7 +192,7 @@ bool ClientProc::pSendAttractionMQMessage(const AttractionMQMessage& msg, bool t
             return true;
         }
         return false;
-    }, !timeout, 0, timeout ? CLIENT_MQ_TIMEOUT : -1);    
+    }, !timeout, 0, timeout ? r_CLIENT_MQ_TIMEOUT : -1);    
 }
 
 bool ClientProc::pSendRestaurantMQMessage(const RestaurantMQMessage& msg, bool timeout) {
@@ -202,7 +202,7 @@ bool ClientProc::pSendRestaurantMQMessage(const RestaurantMQMessage& msg, bool t
             return true;
         }
         return false;
-    }, !timeout, 0, timeout ? CLIENT_MQ_TIMEOUT : -1);    
+    }, !timeout, 0, timeout ? r_CLIENT_MQ_TIMEOUT : -1);    
 }
 
 void ClientProc::SetEvacFlag(bool flag) {

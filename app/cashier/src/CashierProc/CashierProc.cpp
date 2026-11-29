@@ -88,7 +88,7 @@ void CashierProc::pCloseImpl() {
 }
 
 void CashierProc::pHandleRegisterMQ() {
-    auto registerMsg = m_registerQueue->ReceiveMessage(true, SHORT_EXCHANGE_TIMEOUT);
+    auto registerMsg = m_registerQueue->ReceiveMessage(true, r_SHORT_EXCHANGE_TIMEOUT);
     if (!registerMsg)
         return;
 
@@ -152,7 +152,7 @@ void CashierProc::pHandleExitPark(const RegisterMQMessage& message) {
         if (!pSendReply(replyPID, replyMsg))
             throw std::runtime_error("Nie mozna bylo wyslac odpowiedzi do klienta!");
 
-        auto msg = m_replyMQ->ReceiveMessage(true, SHORT_EXCHANGE_TIMEOUT);
+        auto msg = m_replyMQ->ReceiveMessage(true, r_SHORT_EXCHANGE_TIMEOUT);
         // no ack message
         if (!msg)
             throw std::runtime_error("Klient nie wyslal potwierdzenia rachunku (kasa)!");
@@ -196,7 +196,7 @@ bool CashierProc::pRegisterClient(const RegisterMQMessage& message) {
         if (!allowed)
             return true;
 
-        auto msg = m_replyMQ->ReceiveMessage(true, SHORT_EXCHANGE_TIMEOUT);
+        auto msg = m_replyMQ->ReceiveMessage(true, r_SHORT_EXCHANGE_TIMEOUT);
         // no ack message
         if (!msg)
             return true;
@@ -276,7 +276,7 @@ bool CashierProc::pSendReply(pid_t pid, const ClientMQMessage& msg) {
                 return true;
             }
             return false;
-        }, true, 0, SHORT_EXCHANGE_TIMEOUT);
+        }, true, 0, r_SHORT_EXCHANGE_TIMEOUT);
 }
 
 void CashierProc::HandleSigUsr1() {
