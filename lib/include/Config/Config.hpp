@@ -41,14 +41,14 @@ constexpr int DEFAULT_MQ_TIMEOUT = 2;
 constexpr int PARK_SIZE = 320;
 constexpr float VIP_PROB = 0.01;
 constexpr float CHILD_PROB = 0.6;
-constexpr int CLIENT_SPAWN_TIME_MIN = 2500;
-constexpr int CLIENT_SPAWN_TIME_MAX = 25000;
+constexpr int CLIENT_SPAWN_TIME_MIN = 250000;
+constexpr int CLIENT_SPAWN_TIME_MAX = 2500000;
 constexpr float CLIENT_MQ_TIMEOUT = 10.f;
 constexpr float SHORT_EXCHANGE_TIMEOUT = 1.f;
 
 constexpr int TIME_START = 0;
 constexpr int TIME_END = 15000;
-constexpr float TIME_SCALE = 3.f;
+constexpr float TIME_SCALE = 5.f;
 
 #endif
 

@@ -72,7 +72,7 @@ void SemaphoreArray::pGenerateSemaphores(uint16_t nSems) {
 }
 
 bool SemaphoreArray::SemSignal(int semID, int16_t value, bool retryOnInterrupt, bool semundo, float timeout) {
-    if (m_semData.isEmpty() || semID < 0 || semID >= m_semaphores.size() || timeout < -1)
+    if (m_semData.isEmpty() || semID < 0 || semID >= m_semaphores.size())
         return false;
     
     sembuf action;
@@ -82,7 +82,7 @@ bool SemaphoreArray::SemSignal(int semID, int16_t value, bool retryOnInterrupt, 
 
     bool leave = false;
     time_t endTime = time(NULL) + int(timeout);
-    auto tmspc = CreateTimestamp(timeout);
+    auto tmspc = timespec{ .tv_sec = int(timeout), .tv_nsec = int( (timeout - (float)int(timeout)) * NANOSEC_TO_SEC) };
 
     while (true) {
         int result;

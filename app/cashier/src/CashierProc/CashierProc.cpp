@@ -209,7 +209,7 @@ bool CashierProc::pRegisterClient(const RegisterMQMessage& message) {
                 .hasChild = msgContent.hasChild,
                 .vip = msgContent.isVip,
 
-                .entryTime = time(NULL),
+                .entryTime = m_sharedMemory->GetData()->simulationTime,
                 .ticketType = msgContent.ticketType
             };
             m_clientCounter += msgContent.hasChild + 1;
@@ -231,7 +231,7 @@ float CashierProc::pCalculatePrice(pid_t pid, bool usedRestaurant) {
     float price = ct_ticketData.price;
 
     // overtime
-    int overtime = (ct_clientData.entryTime + ct_ticketData.time) - time(NULL);
+    int overtime = (ct_clientData.entryTime + ct_ticketData.time) - m_sharedMemory->GetData()->simulationTime;
 
     if (overtime > 0) {
         float mfactor = 1.0f + (float)overtime / ct_ticketData.time;

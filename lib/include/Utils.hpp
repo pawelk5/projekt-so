@@ -8,6 +8,8 @@
 #include <unistd.h>
 #include "MessageTypes/LoggerMQ.hpp"
 
+#define NANOSEC_TO_SEC 1000000000
+
 /// semun union required by semctl
 union semun {
     int val;

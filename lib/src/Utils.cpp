@@ -10,7 +10,6 @@
 #include <iostream>
 #include <unistd.h>
 
-constexpr int NANOSEC_TO_SEC = 1000000000;
 
 bool CreateEmptyFile(const std::string& filepath) {
     int file = open(filepath.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0600);

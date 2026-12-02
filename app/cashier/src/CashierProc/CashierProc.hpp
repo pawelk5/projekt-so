@@ -51,7 +51,7 @@ private:
         bool hasChild;
         bool vip;
 
-        time_t entryTime;
+        int entryTime;
         TicketType ticketType;
     };
     std::map<pid_t, ClientData> m_clients;
