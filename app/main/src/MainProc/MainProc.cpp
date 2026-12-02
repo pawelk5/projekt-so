@@ -113,8 +113,8 @@ void MainProc::pCloseImpl() {
     pOpenAllLoopSemaphores();
     while(wait(NULL) > 0) { ; }
 
-    pLogMessage("", false, true);
-    pthread_join(m_loggerThread, nullptr);
+
+    pthread_cancel(m_loggerThread);
 }
 
 void MainProc::pOpenAllLoopSemaphores() {
