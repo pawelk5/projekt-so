@@ -56,7 +56,7 @@ void Process::pLogMessage(const std::string& message, bool backupLogToStdout, bo
     LoggerMQMessage msg;
     msg.senderPID = endWorkMessage ? -1 : getpid();
     msg.senderRole = m_processRole;
-    msg.timestamp = time(NULL);
+    msg.simulationTime = m_sharedMemory->GetData()->simulationTime;
     msg.message = ToArray<LOGGER_MESSAGE_MAX_LENGTH>(message);
     mq->SendMessage(msg);
 }

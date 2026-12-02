@@ -186,6 +186,8 @@ struct SimulationData {
     pid_t cashierPID = 0;
     pid_t mainPID = 0;
     std::array<__pid_t, ATTRACTION_COUNT> attractionPID = { 0 };
+
+    int simulationTime = 0;
 };
 
 /// Returns the semaphore ID of the first handler associated with an attraction

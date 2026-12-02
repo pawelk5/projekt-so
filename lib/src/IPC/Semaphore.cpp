@@ -6,11 +6,11 @@ SemaphoreArray::SemaphoreStruct::SemaphoreStruct(SemaphoreArray& semArray, int s
 
 }
 
-bool SemaphoreArray::SemaphoreStruct::Wait(uint16_t value, bool retryOnInterrupt, bool semundo, int timeout) { 
+bool SemaphoreArray::SemaphoreStruct::Wait(uint16_t value, bool retryOnInterrupt, bool semundo, float timeout) { 
     return m_semArray.get().SemSignal(m_semID, -int16_t(value), retryOnInterrupt, semundo, timeout);
 }
 
-bool SemaphoreArray::SemaphoreStruct::Signal(uint16_t value, int timeout) {
+bool SemaphoreArray::SemaphoreStruct::Signal(uint16_t value, float timeout) {
     return m_semArray.get().SemSignal(m_semID, value, false, false, timeout);
 }
 

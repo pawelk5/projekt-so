@@ -31,14 +31,14 @@ bool ClientProc::pVisitRestaurant() {
     
     auto attractionSem = m_semaphoreArray->GetSemaphore((uint16_t)MainSemaphoreArray::RestaurantHandler);
     pLogMessage("Klient wchodzi do restauracji " + std::string(m_enteredPark ? "przez park!" : "spoza parku!") );
-    if (!attractionSem->Wait(1, false, false, attractionTime)){
+    if (!attractionSem->Wait(1, false, false, attractionTime * r_SIMULATION_MINUTE_DURATION)){
         if (!m_evac)
-            pLogMessage("Klient wychodzi z restauracji (timeout/interrupt)");
+            pLogMessage("Klient wychodzi z restauracji (timeout/interrupt) - przed czasem");
         else
             pLogMessage("Klient wychodzi z restauracji (ewakuacja)");
     } 
     else {
-        pLogMessage("Klient wychodzi z restauracji (semop)");
+        pLogMessage("Klient wychodzi z restauracji (semop) - zgodnie z czasem");
     }
 
     pLeaveRestaurant();

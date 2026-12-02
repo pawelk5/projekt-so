@@ -10,7 +10,7 @@ AttractionHandler::AttractionHandler(const AttractionHandlerData& param)
     :m_data(param)
 {
     m_data.leaveSemaphore->SetValue(0);
-    m_finishTime = 0;
+    m_finishTime = -1;
     m_started = m_released = false;
 }
 
@@ -22,7 +22,7 @@ bool AttractionHandler::RemoveClient(pid_t pid) {
     return m_clientList.erase(pid) == 1;
 }
 
-time_t AttractionHandler::GetAttractionFinishTime() {
+int AttractionHandler::GetAttractionFinishTime() {
     return m_finishTime;
 }
 
@@ -38,11 +38,11 @@ bool AttractionHandler::AddClient(pid_t pid, bool hasChild, bool fromPark) {
     return true;
 }
 
-void AttractionHandler::StartAttraction() {
+void AttractionHandler::StartAttraction(int simulationTime) {
     if (m_started)
         return;
 
-    m_finishTime = time(NULL) + m_data.attractionDuration;
+    m_finishTime = simulationTime + m_data.attractionDuration;
     m_data.leaveSemaphore->SetValue(0);
     m_started = true;
 }

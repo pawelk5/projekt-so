@@ -6,6 +6,7 @@ add_executable(${EXEC_NAME}
     "src/main.cpp"
     "src/MainProc/MainProc.cpp"
     "src/LoggerService/LoggerService.cpp"
+    "src/ClockService/ClockService.cpp"
 )
 
 target_compile_features(${EXEC_NAME} PRIVATE cxx_std_20)

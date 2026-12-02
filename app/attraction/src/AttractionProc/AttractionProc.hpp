@@ -40,7 +40,7 @@ private:
     bool pCreateNewHandler();
     bool pRegisterClient(const AttractionMQMessage& message, std::shared_ptr<AttractionHandler> handler);
     bool pSendReply(pid_t pid, const ClientMQMessage& msg);
-    time_t pGetNextTimeout();
+    float pGetNextTimeout();
 
 private:
     int m_attractionID;

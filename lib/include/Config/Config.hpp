@@ -48,7 +48,7 @@ constexpr float SHORT_EXCHANGE_TIMEOUT = 1.f;
 
 constexpr int TIME_START = 0;
 constexpr int TIME_END = 15000;
-constexpr float TIME_SCALE = 5.f;
+constexpr float TIME_SCALE = 3.f;
 
 #endif
 
@@ -85,3 +85,5 @@ static_assert(TIME_SCALE >= 1.f, "skalowanie czasu większe bądź równe 1!");
 
 constexpr float r_CLIENT_MQ_TIMEOUT = CLIENT_MQ_TIMEOUT / TIME_SCALE;
 constexpr float r_SHORT_EXCHANGE_TIMEOUT = SHORT_EXCHANGE_TIMEOUT / TIME_SCALE;
+constexpr float r_SIMULATION_MINUTE_DURATION = (1.f/TIME_SCALE);
+constexpr long r_MICROSECOND_COUNTER_SLEEP_TIME = long(r_SIMULATION_MINUTE_DURATION * 1000000.f);

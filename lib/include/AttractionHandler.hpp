@@ -22,13 +22,13 @@ public:
     ~AttractionHandler();
 
     bool RemoveClient(pid_t pid);
-    time_t GetAttractionFinishTime();
+    int GetAttractionFinishTime();
 
     bool Finished();
     bool AddClient(pid_t pid, bool hasChild, bool fromPark = true);
     int GetClientCount();
 
-    void StartAttraction();
+    void StartAttraction(int simulationTime);
     bool IsEmpty();
 
     void ReleaseClients();
@@ -43,7 +43,7 @@ public:
 private:
     std::map<pid_t, __AttractionHandlerClientData> m_clientList;
     AttractionHandlerData m_data;
-    time_t m_finishTime;
+    int m_finishTime;
     bool m_started;
 
     bool m_released;

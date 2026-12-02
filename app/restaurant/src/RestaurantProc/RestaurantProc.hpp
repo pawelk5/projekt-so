@@ -39,7 +39,7 @@ private:
     void pSendBill(pid_t pid);
     void pRemoveClient(pid_t pid);
 
-    time_t pGetNextTimeout();
+    float pGetNextTimeout();
 
 private:
     Semaphore m_eventSemaphore;

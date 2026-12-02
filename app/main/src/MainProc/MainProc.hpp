@@ -26,5 +26,6 @@ private:
 
 private:
     pthread_t m_loggerThread;
+    pthread_t m_clockThread;
     Semaphore m_pauseSemaphore;
 };

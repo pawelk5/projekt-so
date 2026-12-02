@@ -1,6 +1,7 @@
 #include "MainProc.hpp"
 #include "Config/Config.hpp"
 #include "LoggerService/LoggerService.hpp"
+#include "ClockService/ClockService.hpp"
 #include "SimulationData.hpp"
 #include "IPC/Signal.hpp"
 #include "Utils.hpp"
@@ -16,6 +17,9 @@
 
 extern int g_loggerStatus;
 sem_t g_loggerInitSem;
+extern int g_clockStatus;
+sem_t g_clockInitSem;
+
 static volatile bool paused = false;
 
 void SigintAction(int sig) {
@@ -79,21 +83,33 @@ void MainProc::pInitImpl() {
 
     if (sem_init(&g_loggerInitSem, 0, 0) == -1)
         throw std::runtime_error("Couldn't create logger init semaphore!");
+    if (sem_init(&g_clockInitSem, 0, 0) == -1)
+        throw std::runtime_error("Couldn't create clock init semaphore!");
 
+        
     pthread_create(&m_loggerThread, nullptr, LoggerThread, nullptr);
+    if (!m_loggerThread)
+        throw std::runtime_error("Couldn't create logger thread!");
     sem_wait(&g_loggerInitSem);
     sem_destroy(&g_loggerInitSem);
-
     if (g_loggerStatus < 1)
-        throw std::runtime_error("Couldn't create logger thread!");
+        throw std::runtime_error("Couldn't init logger thread!");
 
 
     m_sharedMemory->GetSemLock().Execute([this] {
         m_sharedMemory->GetData()->isOpen = true;
         m_sharedMemory->GetData()->parkSize = PARK_SIZE;
         m_sharedMemory->GetData()->mainPID = getpid();
+        m_sharedMemory->GetData()->simulationTime = 0;
     });
     m_pauseSemaphore = m_semaphoreArray->GetSemaphore((uint16_t) MainSemaphoreArray::MainPause);
+    pthread_create(&m_clockThread, nullptr, ClockThread, &m_sharedMemory->GetData()->simulationTime);
+    if (!m_clockThread)
+        throw std::runtime_error("Couldn't create clock thread!");
+    sem_wait(&g_clockInitSem);
+    sem_destroy(&g_clockInitSem);
+    if (g_loggerStatus < 1)
+        throw std::runtime_error("Couldn't init clock thread!");
 
     CreateProcess("park-cashier");
     CreateProcess("park-restaurant");
@@ -115,6 +131,7 @@ void MainProc::pCloseImpl() {
 
 
     pthread_cancel(m_loggerThread);
+    pthread_cancel(m_clockThread);
 }
 
 void MainProc::pOpenAllLoopSemaphores() {

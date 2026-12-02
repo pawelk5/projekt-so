@@ -17,12 +17,12 @@ public:
         /// \param semundo perform semsignal with SEM_UNDO flag
         /// \param timeout timeout time in seconds
         /// \returns false if an error occurs
-        bool Wait(uint16_t value = 1, bool retryOnInterrupt = false, bool semundo = false, int timeout = -1);
+        bool Wait(uint16_t value = 1, bool retryOnInterrupt = false, bool semundo = false, float timeout = -1.f);
 
         /// Signals a semaphore
         /// \param value value to be added (or subtracted) from semaphore
         /// \returns false if an error occurs
-        bool Signal(uint16_t value = 1, int timeout = -1);
+        bool Signal(uint16_t value = 1, float timeout = -1.f);
 
         /// Sets semaphore value
         /// \param value new semaphore value
@@ -76,7 +76,7 @@ protected:
     /// \param semundo perform semsignal with SEM_UNDO flag
     /// \param timeout timeout time in seconds
     /// \returns false if an error occurs or timed out
-    bool SemSignal(int semID, int16_t value, bool retryOnInterrupt, bool semundo, int timeout = -1);
+    bool SemSignal(int semID, int16_t value, bool retryOnInterrupt, bool semundo, float timeout = -1.f);
 
     /// Sets semaphore value
     /// \param semID semaphore ID (index in semaphore array)

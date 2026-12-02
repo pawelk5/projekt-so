@@ -19,7 +19,7 @@ struct LoggerMQMessage {
     pid_t senderPID;
     ProcessRole senderRole;
 
-    time_t timestamp;
+    int simulationTime;
     std::array<char, LOGGER_MESSAGE_MAX_LENGTH> message;
 };
 

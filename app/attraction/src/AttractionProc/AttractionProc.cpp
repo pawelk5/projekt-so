@@ -1,5 +1,6 @@
 #include "AttractionProc.hpp"
 #include "AttractionHandler.hpp"
+#include "Config/Config.hpp"
 #include "IPC/Signal.hpp"
 #include "MessageTypes/AttractionMQ.hpp"
 #include "MessageTypes/LoggerMQ.hpp"
@@ -93,8 +94,11 @@ void AttractionProc::Run() {
         m_eventSemaphore->Wait(1, false, false, timeout);
         for (auto& handler : m_attractionHandlers) {
             if (handler.second) {
-                if (handler.second->Finished())
+                if (handler.second->Finished()) {
+                    pLogMessage("Atrakcja " + std::to_string(GetAttractionID()) +
+                     ", jednostka " + std::to_string(handler.first - GetFirstHandlerSemaphoreID(GetAttractionID())) + " konczy prace!");
                     handler.second = nullptr;
+                }
             }
         }
         pHandleAttraction();
@@ -165,7 +169,7 @@ bool AttractionProc::pCreateNewHandler() {
         if (!handler.second) {
             newHandlerID = handler.first;
             break;
-        }            
+        }
     }
     if (newHandlerID == -1)
         return false;
@@ -187,7 +191,7 @@ bool AttractionProc::pCreateNewHandler() {
 
     if (!newHandler->IsEmpty()) {
         m_attractionHandlers[newHandlerID] = newHandler;
-        m_attractionHandlers[newHandlerID]->StartAttraction();
+        m_attractionHandlers[newHandlerID]->StartAttraction(m_sharedMemory->GetData()->simulationTime);
         pLogMessage("Atrakcja " +
              std::to_string(GetAttractionID()) + " rozpoczyna prace z " 
              + std::to_string(m_attractionHandlers[newHandlerID]->GetClientCount()) + "/" +
@@ -281,26 +285,21 @@ int AttractionProc::GetAttractionID() {
     return m_attractionID;
 }
 
-time_t AttractionProc::pGetNextTimeout() {
-    time_t nextTimeout = -1;
+float AttractionProc::pGetNextTimeout() {
+    float nextTimeout = -1.f;
     for (auto& handler : m_attractionHandlers) {
         if (!handler.second)
             continue;
 
         const auto timeout = handler.second->GetAttractionFinishTime();
 
-        if (timeout == 0)
+        if (timeout < 0)
             continue;
-        if (nextTimeout == -1)
-            nextTimeout = timeout;
         else if (timeout < nextTimeout)
             nextTimeout = timeout;
     }
 
-    if (nextTimeout != -1)
-        return nextTimeout - time(NULL);
-
-    return nextTimeout;
+    return float(nextTimeout - m_sharedMemory->GetData()->simulationTime) * r_SIMULATION_MINUTE_DURATION;
 }
 
 void AttractionProc::pCloseHandlers() {

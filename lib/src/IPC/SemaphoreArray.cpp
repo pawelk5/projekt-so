@@ -71,7 +71,7 @@ void SemaphoreArray::pGenerateSemaphores(uint16_t nSems) {
         ));
 }
 
-bool SemaphoreArray::SemSignal(int semID, int16_t value, bool retryOnInterrupt, bool semundo, int timeout) {
+bool SemaphoreArray::SemSignal(int semID, int16_t value, bool retryOnInterrupt, bool semundo, float timeout) {
     if (m_semData.isEmpty() || semID < 0 || semID >= m_semaphores.size() || timeout < -1)
         return false;
     
@@ -81,12 +81,12 @@ bool SemaphoreArray::SemSignal(int semID, int16_t value, bool retryOnInterrupt, 
     action.sem_flg = semundo ? SEM_UNDO : 0;
 
     bool leave = false;
-    time_t endTime = time(NULL) + timeout;
-    auto tmspc = timespec{ .tv_sec=endTime - time(NULL), .tv_nsec = 0 };
+    time_t endTime = time(NULL) + int(timeout);
+    auto tmspc = CreateTimestamp(timeout);
 
     while (true) {
         int result;
-        if (timeout == -1)
+        if (timeout < 0)
             result = semop(m_semData.ID, &action, 1);
         else 
             result = semtimedop(m_semData.ID, &action, 1, &tmspc);

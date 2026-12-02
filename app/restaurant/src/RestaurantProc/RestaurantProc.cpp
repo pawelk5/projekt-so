@@ -39,10 +39,10 @@ void RestaurantProc::Run() {
         auto timeout = pGetNextTimeout();
 
         m_eventSemaphore->Wait(1, false, false, timeout);
-        if (!evac && !paused && m_handler) {
+        /*if (!evac && !paused && m_handler) {
             if (m_handler->Finished())
                 m_handler = nullptr;
-        }
+        }*/
 
         pHandleRestaurantMQ();
         if (!m_handler && !paused && !evac)
@@ -129,10 +129,10 @@ void RestaurantProc::pCreateAttractionHandler() {
 
     if (!newHandler->IsEmpty()) {
         m_handler = newHandler;
-        m_handler->StartAttraction();
-        pLogMessage("Restauracja rozpoczyna prace z " 
+        m_handler->StartAttraction(m_sharedMemory->GetData()->simulationTime);
+        pLogMessage("W resturacji jest " 
              + std::to_string(m_handler->GetClientCount()) + "/" +
-              std::to_string(cm_attractionConfig.maxClientsPerHandler) + " klientami!");
+              std::to_string(cm_attractionConfig.maxClientsPerHandler) + " klientów!");
     }
 }
 
@@ -206,6 +206,9 @@ bool RestaurantProc::pRegisterClient(const RestaurantMQMessage& message, std::sh
             // TODO
             pLogMessage("Klient " + std::to_string(replyPID) + " wchodzi do restauracji!");
             handler->AddClient(replyPID, msgContent.hasChild, msgContent.fromPark);
+            pLogMessage("W resturacji jest " 
+                + std::to_string(m_handler->GetClientCount()) + "/" +
+                std::to_string(cm_attractionConfig.maxClientsPerHandler) + " klientów!");
         }
     } catch (const std::exception& e) {
         // client left the queue before response
@@ -245,6 +248,10 @@ void RestaurantProc::pHandleEnterRestaurant(const RestaurantMQMessage& message) 
 void RestaurantProc::pRemoveClient(pid_t pid) {
     if (m_handler)
         m_handler->RemoveClient(pid);
+
+    pLogMessage("W resturacji jest " 
+        + std::to_string(m_handler->GetClientCount()) + "/" +
+        std::to_string(cm_attractionConfig.maxClientsPerHandler) + " klientów!");
 }
 
 void RestaurantProc::pSendBill(pid_t pid) {
@@ -289,10 +296,10 @@ void RestaurantProc::pSendBill(pid_t pid) {
     m_replyMQ = nullptr;
 }
 
-time_t RestaurantProc::pGetNextTimeout() {
-    time_t nextTimeout = -1;
+float RestaurantProc::pGetNextTimeout() {
+    float nextTimeout = -1.f;
     if (m_handler)
-        nextTimeout = m_handler->GetAttractionFinishTime() - time(NULL);
+        nextTimeout = m_handler->GetAttractionFinishTime() * r_SIMULATION_MINUTE_DURATION;
 
     return nextTimeout;
 }
