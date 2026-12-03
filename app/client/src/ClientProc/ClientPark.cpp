@@ -90,7 +90,7 @@ void ClientProc::pLeavePark(bool visitedRestaurant) {
 
     auto msg = m_clientQueue->ReceiveMessage(true, r_CLIENT_MQ_TIMEOUT);
     if (!msg) {
-        pLogMessage("Wychodzi z parku bez odebrania rachunku (nie mogl stworzyc kolejki odpowiedzi)!");
+        pLogMessage("Wychodzi z parku bez odebrania rachunku (blad komunikacji)!");
         return;
     }
 

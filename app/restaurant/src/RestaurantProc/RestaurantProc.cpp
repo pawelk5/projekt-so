@@ -39,10 +39,10 @@ void RestaurantProc::Run() {
         auto timeout = pGetNextTimeout();
 
         m_eventSemaphore->Wait(1, false, false, timeout);
-        /*if (!evac && !paused && m_handler) {
-            if (m_handler->Finished())
+        if (!evac && !paused && m_handler) {
+            if (m_handler->Finished(m_sharedMemory->GetData()->simulationTime))
                 m_handler = nullptr;
-        }*/
+        }
 
         pHandleRestaurantMQ();
         if (!m_handler && !paused && !evac)
@@ -120,13 +120,12 @@ void RestaurantProc::pCreateAttractionHandler() {
     };
 
     auto newHandler = std::make_shared<AttractionHandler>(newHandlerData);
-
     while (m_enterQueue.size() > 0) {
         if (!pRegisterClient(m_enterQueue[0], newHandler))
             break;
         m_enterQueue.erase(m_enterQueue.begin());
     }
-
+    
     if (!newHandler->IsEmpty()) {
         m_handler = newHandler;
         m_handler->StartAttraction(m_sharedMemory->GetData()->simulationTime);
@@ -195,7 +194,6 @@ bool RestaurantProc::pRegisterClient(const RestaurantMQMessage& message, std::sh
         // dont wait for ack message
         if (!allowed)
             return true;
-
         auto msg = m_replyMQ->ReceiveMessage(true, r_SHORT_EXCHANGE_TIMEOUT);
 
         // no ack message
@@ -206,9 +204,6 @@ bool RestaurantProc::pRegisterClient(const RestaurantMQMessage& message, std::sh
             // TODO
             pLogMessage("Klient " + std::to_string(replyPID) + " wchodzi do restauracji!");
             handler->AddClient(replyPID, msgContent.hasChild, msgContent.fromPark);
-            pLogMessage("W resturacji jest " 
-                + std::to_string(m_handler->GetClientCount()) + "/" +
-                std::to_string(cm_attractionConfig.maxClientsPerHandler) + " klientów!");
         }
     } catch (const std::exception& e) {
         // client left the queue before response

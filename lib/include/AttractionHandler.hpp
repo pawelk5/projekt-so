@@ -24,7 +24,7 @@ public:
     bool RemoveClient(pid_t pid);
     int GetAttractionFinishTime();
 
-    bool Finished();
+    bool Finished(int simulationTime);
     bool AddClient(pid_t pid, bool hasChild, bool fromPark = true);
     int GetClientCount();
 

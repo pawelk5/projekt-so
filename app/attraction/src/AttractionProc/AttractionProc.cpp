@@ -94,7 +94,7 @@ void AttractionProc::Run() {
         m_eventSemaphore->Wait(1, false, false, timeout);
         for (auto& handler : m_attractionHandlers) {
             if (handler.second) {
-                if (handler.second->Finished()) {
+                if (handler.second->Finished(m_sharedMemory->GetData()->simulationTime)) {
                     pLogMessage("Atrakcja " + std::to_string(GetAttractionID()) +
                      ", jednostka " + std::to_string(handler.first - GetFirstHandlerSemaphoreID(GetAttractionID())) + " konczy prace!");
                     handler.second = nullptr;

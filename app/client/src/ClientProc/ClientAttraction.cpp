@@ -87,7 +87,7 @@ void ClientProc::pVisitAttraction(int attractionID) {
         auto attractionSem = m_semaphoreArray->GetSemaphore(semID);
 
         pLogMessage("Klient wchodzi do atrakcji " + std::to_string(attractionID));
-        if (!attractionSem->Wait(1, false, false, attractionTime * r_SIMULATION_MINUTE_DURATION)) {
+        if (!attractionSem->Wait(1, false, false, ct_attractionConfig.canLeave ? attractionTime * r_SIMULATION_MINUTE_DURATION : -1.f)) {
             if (!m_evac) {
                 pLogMessage("Klient wychodzi z atrakcji " + std::to_string(attractionID) + " (timeout/interrupt) - przed czasem");
                 pLeaveAttraction(attractionID);

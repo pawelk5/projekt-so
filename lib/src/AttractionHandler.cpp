@@ -26,8 +26,8 @@ int AttractionHandler::GetAttractionFinishTime() {
     return m_finishTime;
 }
 
-bool AttractionHandler::Finished() {
-    return time(NULL) >= m_finishTime || IsEmpty();
+bool AttractionHandler::Finished(int simulationTime) {
+    return simulationTime >= m_finishTime || IsEmpty();
 }
 
 bool AttractionHandler::AddClient(pid_t pid, bool hasChild, bool fromPark) {
