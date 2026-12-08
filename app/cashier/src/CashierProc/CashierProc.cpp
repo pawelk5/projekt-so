@@ -36,9 +36,6 @@ void CashierProc::pInitImpl() {
         throw std::runtime_error("couldn't create sigterm handler!");
 
     m_sharedMemory->GetSemLock().Execute([this]() {
-        if (!m_sharedMemory->GetData()->isOpen)
-            throw std::runtime_error("park is closed!");
-
         if (m_sharedMemory->GetData()->cashierPID != 0)
             throw std::runtime_error("cashier already exists!");
 
@@ -55,7 +52,7 @@ void CashierProc::pInitImpl() {
 }
 
 void CashierProc::Run() {
-    while ((m_sharedMemory->GetData()->isOpen || m_clients.size() > 0 || m_registerQueue->GetMessageCount() > 0)
+    while ((m_sharedMemory->GetData()->isOpen || m_clients.size() > 0 || m_registerQueue->GetMessageCount() > 0 || !m_sharedMemory->GetData()->hasStarted)
             && !m_terminated) {
         m_eventSemaphore->Wait(1, true);
         pHandleRegisterMQ();

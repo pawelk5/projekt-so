@@ -53,20 +53,15 @@ void AttractionProc::pInitImpl() {
     CreateSignalHandler(SIGUSR2, SigUsr2);
 
     m_sharedMemory->GetSemLock().Execute([this]() {
-        if (!m_sharedMemory->GetData()->isOpen)
-            throw std::runtime_error("park is closed!");
-
-        bool changed = false;
         for (int i = 0; i < ATTRACTION_COUNT; i++) {
             if (m_sharedMemory->GetData()->attractionPID.at(i) == 0) {
                 m_sharedMemory->GetData()->attractionPID.at(i) = getpid();
-                changed = true;
                 m_attractionID = i;
-                break;
+                return;
             }
         }
-        if (!changed)
-            throw std::runtime_error("all atractions already exist!");
+        
+        throw std::runtime_error("all atractions already exist!");
     });
 
     m_eventSemaphore = m_semaphoreArray->GetSemaphore(
@@ -88,7 +83,7 @@ void AttractionProc::pInitImpl() {
 }
 
 void AttractionProc::Run() {
-    while (m_sharedMemory->GetData()->isOpen) {
+    while (m_sharedMemory->GetData()->isOpen || !m_sharedMemory->GetData()->hasStarted) {
         auto timeout = pGetNextTimeout();
 
         m_eventSemaphore->Wait(1, false, false, timeout);

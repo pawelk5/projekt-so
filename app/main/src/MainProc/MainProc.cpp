@@ -37,6 +37,8 @@ void Sigusr2Action(int sig) {
 void MainProc::HandleSigint() {
     m_sharedMemory->GetSemLock().Execute([this]() {
         m_sharedMemory->GetData()->isOpen = false;
+        // workaround
+        m_sharedMemory->GetData()->hasStarted = true;
     });
 
     kill(m_sharedMemory->GetData()->cashierPID, SIGUSR1);
@@ -62,7 +64,7 @@ MainProc& MainProc::Get() {
 }
 
 void MainProc::Run() {
-    while (m_sharedMemory->GetData()->isOpen) {
+    while (m_sharedMemory->GetData()->isOpen || !m_sharedMemory->GetData()->hasStarted) {
         CreateProcess("park-client");
         usleep(RandomInt(CLIENT_SPAWN_TIME_MIN, CLIENT_SPAWN_TIME_MAX));
         if (paused)
@@ -97,13 +99,14 @@ void MainProc::pInitImpl() {
 
 
     m_sharedMemory->GetSemLock().Execute([this] {
-        m_sharedMemory->GetData()->isOpen = true;
+        m_sharedMemory->GetData()->isOpen = false;
+        m_sharedMemory->GetData()->hasStarted = false;
         m_sharedMemory->GetData()->parkSize = PARK_SIZE;
         m_sharedMemory->GetData()->mainPID = getpid();
         m_sharedMemory->GetData()->simulationTime = 0;
     });
     m_pauseSemaphore = m_semaphoreArray->GetSemaphore((uint16_t) MainSemaphoreArray::MainPause);
-    pthread_create(&m_clockThread, nullptr, ClockThread, &m_sharedMemory->GetData()->simulationTime);
+    pthread_create(&m_clockThread, nullptr, ClockThread, m_sharedMemory->GetData());
     if (!m_clockThread)
         throw std::runtime_error("Couldn't create clock thread!");
     sem_wait(&g_clockInitSem);

@@ -35,7 +35,7 @@ RestaurantProc& RestaurantProc::Get() {
 }
 
 void RestaurantProc::Run() {
-    while (m_sharedMemory->GetData()->isOpen || (m_handler && !m_handler->IsEmpty())) {
+    while (m_sharedMemory->GetData()->isOpen || (m_handler && !m_handler->IsEmpty()) || !m_sharedMemory->GetData()->hasStarted) {
         auto timeout = pGetNextTimeout();
 
         m_eventSemaphore->Wait(1, false, false, timeout);
@@ -57,9 +57,6 @@ void RestaurantProc::pInitImpl() {
     CreateSignalHandler(SIGINT, SigInt);
 
     m_sharedMemory->GetSemLock().Execute([this]() {
-        if (!m_sharedMemory->GetData()->isOpen)
-            throw std::runtime_error("park is closed!");
-        
         if (m_sharedMemory->GetData()->attractionPID.at(RESTAURANT_INDEX) != 0)
             throw std::runtime_error("restaurant already exists!");
 

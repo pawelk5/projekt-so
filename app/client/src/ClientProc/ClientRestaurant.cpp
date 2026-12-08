@@ -46,8 +46,8 @@ bool ClientProc::pVisitRestaurant() {
 }
 
 bool ClientProc::pEnterRestaurant() {
-    if (!m_sharedMemory->GetData()->isOpen)
-        return false;
+    //if (!m_sharedMemory->GetData()->isOpen)
+    //    return false;
 
     RestaurantMQMessage enterMsg;
     enterMsg.mType = RestaurantMessageType::ENTER_RESTAURANT;

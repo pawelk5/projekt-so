@@ -182,6 +182,7 @@ enum class MainSemaphoreArray : uint16_t {
 
 struct SimulationData {
     uint16_t parkSize = 0;
+    bool hasStarted = 0;
     bool isOpen = 0;
     pid_t cashierPID = 0;
     pid_t mainPID = 0;

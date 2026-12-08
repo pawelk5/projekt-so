@@ -47,7 +47,7 @@ constexpr float CLIENT_MQ_TIMEOUT = 10.f;
 constexpr float SHORT_EXCHANGE_TIMEOUT = 1.f;
 
 constexpr int TIME_START = 0;
-constexpr int TIME_END = 15000;
+constexpr int TIME_END = 60;
 constexpr float TIME_SCALE = 5.f;
 
 #endif
