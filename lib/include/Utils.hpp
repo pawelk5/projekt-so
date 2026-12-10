@@ -26,10 +26,6 @@ bool CreateEmptyFile(const std::string& filepath);
 /// \param add number of seconds added to current time
 timespec CreateTimestamp(float add = 0.f);
 
-/// Creates timespec struct
-/// \param t seconds since Unix epoch
-timespec CreateTimestampT(time_t t = time(NULL));
-
 /// Returns number of seconds to a specified time
 /// \param t seconds since Unix epoch
 int TimeRemaining(time_t t);

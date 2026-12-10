@@ -23,11 +23,15 @@ bool CreateEmptyFile(const std::string& filepath) {
 }
 
 timespec CreateTimestamp(float add) {
-    return timespec{ .tv_sec = time(NULL) + int(add), .tv_nsec = int( (add - (float)int(add)) * NANOSEC_TO_SEC) };
-}
+    timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    ts.tv_sec = time(NULL) + int(add);
+    ts.tv_nsec += int( (add - (float)int(add)) * NANOSEC_TO_SEC);
 
-timespec CreateTimestampT(time_t t) {
-    return timespec{ .tv_sec = t , .tv_nsec = 0 };
+    ts.tv_sec += ts.tv_nsec / NANOSEC_TO_SEC;
+    ts.tv_nsec = ts.tv_nsec % NANOSEC_TO_SEC;
+
+    return ts;
 }
 
 std::string CreateLogMessage(const LoggerMQMessage& message) {

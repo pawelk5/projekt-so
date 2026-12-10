@@ -165,7 +165,7 @@ bool ClientProc::pGetAttractionMQ(short attractionID, bool blocking) {
 bool ClientProc::pGetRestaurantMQ(bool blocking) {
     m_restaurantMQ = GetRestaurantMQ(m_sharedMemory->GetData()->attractionPID.at(RESTAURANT_INDEX), false, [this] {
         if (errno == ENOENT) {
-            pLogMessage("BLAD: Atrakcja zostala zamknieta przed wyslaniem wiadomosci!");
+            pLogMessage("BLAD: Restauracja zostala zamknieta przed wyslaniem wiadomosci!");
             return true;
         }
         return false;
@@ -198,7 +198,7 @@ bool ClientProc::pSendAttractionMQMessage(const AttractionMQMessage& msg, bool t
 bool ClientProc::pSendRestaurantMQMessage(const RestaurantMQMessage& msg, bool timeout) {
     return m_restaurantMQ->SendMessage(msg, [this] {
         if (errno == EBADF) {
-            pLogMessage("BLAD: Atrakcja zostala zamknieta przed wyslaniem wiadomosci!");
+            pLogMessage("BLAD: Restauracja zostala zamknieta przed wyslaniem wiadomosci!");
             return true;
         }
         return false;
