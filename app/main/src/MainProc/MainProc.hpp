@@ -23,6 +23,8 @@ private:
 
 private:
     void pOpenAllLoopSemaphores();
+    void pCreateLoggerThread();
+    void pCreateClockThread();
 
 private:
     pthread_t m_loggerThread;

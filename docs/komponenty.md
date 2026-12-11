@@ -13,7 +13,7 @@ Proces nadrzędny, odpowiedzialny za tworzenie i usuwanie struktur IPC (zbiór s
 
 Kierownik obsługuje sygnały `SIGINT`, `SIGTERM`, `SIGUSR1`, `SIGUSR2` oraz ignoruje `SIGCHLD`.
 
-Kierownik dodatkowo tworzy i zarządza wątkiem odpowiedzialnym za zapisywanie logów do pliku.
+Kierownik dodatkowo tworzy i zarządza wątkiem odpowiedzialnym za zapisywanie logów do pliku oraz wątkiem czasu.
 
 ### Kasa (CashierProc)
 Proces nadzorujący klientów wchodzących i wychodzących z parku. Proces kończy się, gdy park jest zamknięty i wszyscy klienci opuścili park.
@@ -56,7 +56,7 @@ Funkcja do tworzenia handlerów znajduje się w pliku [Utils.hpp](../lib/include
 
 ## Wykorzystane mechanizmy synchronizacji wątków
 ### Semafor POSIX (sem_t)
-Wykorzystywany przy inicjalizacji wątku logów `g_loggerInitSem` ([MainProc.cpp](../app/main/src/MainProc/MainProc.cpp), [LoggerService.cpp](../app/main/src/LoggerService/LoggerService.cpp)), pozwala zapewnić odpowiednią kolejność startu symulacji (logger startuje przed stworzeniem innych procesów).
+Wykorzystywany przy inicjalizacji wątku logów i czasu `g_loggerInitSem, g_clockInitSem` ([MainProc.cpp](../app/main/src/MainProc/MainProc.cpp), [LoggerService.cpp](../app/main/src/LoggerService/LoggerService.cpp)), pozwala zapewnić odpowiednią kolejność startu symulacji (logger startuje przed stworzeniem innych procesów).
 
 ## Logi
 Za tworzenie logów odpowiada wątek uruchamiany wewnątrz procesu kierownika.

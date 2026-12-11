@@ -16,9 +16,7 @@
 #include <unistd.h>
 
 extern int g_loggerStatus;
-sem_t g_loggerInitSem;
 extern int g_clockStatus;
-sem_t g_clockInitSem;
 
 static volatile bool paused = false;
 
@@ -78,24 +76,9 @@ void MainProc::pInitImpl() {
 
     CreateSignalHandler(SIGUSR1, Sigusr1Action);
     CreateSignalHandler(SIGUSR2, Sigusr2Action);
-    
+
     if (signal(SIGCHLD, SIG_IGN) == SIG_ERR)
         throw std::runtime_error("Couldn't ignore sigchld signal!");
-
-    if (sem_init(&g_loggerInitSem, 0, 0) == -1)
-        throw std::runtime_error("Couldn't create logger init semaphore!");
-    if (sem_init(&g_clockInitSem, 0, 0) == -1)
-        throw std::runtime_error("Couldn't create clock init semaphore!");
-
-        
-    pthread_create(&m_loggerThread, nullptr, LoggerThread, nullptr);
-    if (!m_loggerThread)
-        throw std::runtime_error("Couldn't create logger thread!");
-    sem_wait(&g_loggerInitSem);
-    sem_destroy(&g_loggerInitSem);
-    if (g_loggerStatus < 1)
-        throw std::runtime_error("Couldn't init logger thread!");
-
 
     m_sharedMemory->GetSemLock().Execute([this] {
         m_sharedMemory->GetData()->state = SimulationState::CLOSED;
@@ -103,14 +86,11 @@ void MainProc::pInitImpl() {
         m_sharedMemory->GetData()->mainPID = getpid();
         m_sharedMemory->GetData()->simulationTime = 0;
     });
+
+    pCreateLoggerThread();
+    pCreateClockThread();
+
     m_pauseSemaphore = m_semaphoreArray->GetSemaphore((uint16_t) MainSemaphoreArray::MainPause);
-    pthread_create(&m_clockThread, nullptr, ClockThread, m_sharedMemory->GetData());
-    if (!m_clockThread)
-        throw std::runtime_error("Couldn't create clock thread!");
-    sem_wait(&g_clockInitSem);
-    sem_destroy(&g_clockInitSem);
-    if (g_loggerStatus < 1)
-        throw std::runtime_error("Couldn't init clock thread!");
 
     CreateProcess("park-cashier");
     CreateProcess("park-restaurant");
@@ -143,4 +123,36 @@ void MainProc::pOpenAllLoopSemaphores() {
     }
     
     m_pauseSemaphore->SetValue(1);
+}
+
+void MainProc::pCreateLoggerThread() {
+    // init thread start semaphore
+    sem_t g_loggerInitSem;
+    if (sem_init(&g_loggerInitSem, 0, 0) == -1)
+        throw std::runtime_error("Couldn't create logger init semaphore!");
+
+    // init thread        
+    pthread_create(&m_loggerThread, nullptr, LoggerThread, nullptr);
+    if (!m_loggerThread)
+        throw std::runtime_error("Couldn't create logger thread!");
+    sem_wait(&g_loggerInitSem);
+    sem_destroy(&g_loggerInitSem);
+    if (g_loggerStatus < 1)
+        throw std::runtime_error("Couldn't init logger thread!");
+}
+
+void MainProc::pCreateClockThread() {
+    // init thread start semaphore
+    sem_t g_clockInitSem;
+    if (sem_init(&g_clockInitSem, 0, 0) == -1)
+        throw std::runtime_error("Couldn't create clock init semaphore!");
+
+    // init thread
+    pthread_create(&m_clockThread, nullptr, ClockThread, m_sharedMemory->GetData());
+    if (!m_clockThread)
+        throw std::runtime_error("Couldn't create clock thread!");
+    sem_wait(&g_clockInitSem);
+    sem_destroy(&g_clockInitSem);
+    if (g_loggerStatus < 1)
+        throw std::runtime_error("Couldn't init clock thread!");    
 }
