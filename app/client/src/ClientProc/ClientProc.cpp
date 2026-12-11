@@ -64,13 +64,14 @@ void ClientProc::Run() {
     if (!m_enteredPark)
         return;
     
-    int parkTime = time(NULL) + (m_data.isVip ? RandomInt(60, 600) : TicketConfig.at(m_data.ticketType).time);
+    int parkTime = m_sharedMemory->GetData()->simulationTime + (m_data.isVip ? RandomInt(60, 600) : TicketConfig.at(m_data.ticketType).time);
     std::vector<int> availableAttractions(AttractionConfig.size());
     std::iota(availableAttractions.begin(), availableAttractions.end(), 0);
 
     pLogMessage((std::string)"Klient" + (m_data.isVip ? " vip" : "") + " wchodzi do parku!");
 
-    while (time(NULL) < parkTime && m_sharedMemory->GetData()->isOpen && availableAttractions.size() > 0 && !m_evac) {
+    while (m_sharedMemory->GetData()->simulationTime < parkTime && m_sharedMemory->GetData()->state == SimulationState::OPEN
+            && availableAttractions.size() > 0) {
         int attractionID = availableAttractions.at(RandomInt(0, availableAttractions.size() - 1));
         try {
             if (attractionID == RESTAURANT_INDEX) {

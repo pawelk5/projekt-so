@@ -35,7 +35,7 @@ RestaurantProc& RestaurantProc::Get() {
 }
 
 void RestaurantProc::Run() {
-    while (m_sharedMemory->GetData()->isOpen || (m_handler && !m_handler->IsEmpty()) || !m_sharedMemory->GetData()->hasStarted) {
+    while (m_sharedMemory->GetData()->state <= SimulationState::OPEN || (m_handler && !m_handler->IsEmpty())) {
         auto timeout = pGetNextTimeout();
 
         m_eventSemaphore->Wait(1, false, false, timeout);
@@ -170,7 +170,7 @@ bool RestaurantProc::pRegisterClient(const RestaurantMQMessage& message, std::sh
     auto replyPID = message.senderPID;
     try {
         auto msgContent = std::get<EnterRestaurant>(message.content);
-        bool allowed = m_sharedMemory->GetData()->isOpen;
+        bool allowed = m_sharedMemory->GetData()->state == SimulationState::OPEN && !paused;
 
         if ((handler->GetClientCount() + 1 + msgContent.hasChild > cm_attractionConfig.maxClientsPerHandler)
             && allowed)

@@ -36,9 +36,8 @@ void Sigusr2Action(int sig) {
 
 void MainProc::HandleSigint() {
     m_sharedMemory->GetSemLock().Execute([this]() {
-        m_sharedMemory->GetData()->isOpen = false;
-        // workaround
-        m_sharedMemory->GetData()->hasStarted = true;
+        if (m_sharedMemory->GetData()->state != SimulationState::TIMED_CLOSING)
+            m_sharedMemory->GetData()->state = SimulationState::EVAC;
     });
 
     kill(m_sharedMemory->GetData()->cashierPID, SIGUSR1);
@@ -64,7 +63,7 @@ MainProc& MainProc::Get() {
 }
 
 void MainProc::Run() {
-    while (m_sharedMemory->GetData()->isOpen || !m_sharedMemory->GetData()->hasStarted) {
+    while (m_sharedMemory->GetData()->state <= SimulationState::OPEN) {
         CreateProcess("park-client");
         usleep(RandomInt(CLIENT_SPAWN_TIME_MIN, CLIENT_SPAWN_TIME_MAX));
         if (paused)
@@ -99,8 +98,7 @@ void MainProc::pInitImpl() {
 
 
     m_sharedMemory->GetSemLock().Execute([this] {
-        m_sharedMemory->GetData()->isOpen = false;
-        m_sharedMemory->GetData()->hasStarted = false;
+        m_sharedMemory->GetData()->state = SimulationState::CLOSED;
         m_sharedMemory->GetData()->parkSize = PARK_SIZE;
         m_sharedMemory->GetData()->mainPID = getpid();
         m_sharedMemory->GetData()->simulationTime = 0;
@@ -126,7 +124,8 @@ void MainProc::pInitImpl() {
 
 void MainProc::pCloseImpl() {
     m_sharedMemory->GetSemLock().Execute([this]() {
-        m_sharedMemory->GetData()->isOpen = false;
+        if (m_sharedMemory->GetData()->state <= SimulationState::OPEN)
+            m_sharedMemory->GetData()->state = SimulationState::EVAC;
     });
 
     pOpenAllLoopSemaphores();

@@ -46,8 +46,8 @@ constexpr int CLIENT_SPAWN_TIME_MAX = 2500000;
 constexpr float CLIENT_MQ_TIMEOUT = 10.f;
 constexpr float SHORT_EXCHANGE_TIMEOUT = 1.f;
 
-constexpr int TIME_START = 0;
-constexpr int TIME_END = 60;
+constexpr int TIME_START = 30;
+constexpr int TIME_END = 600;
 constexpr float TIME_SCALE = 5.f;
 
 #endif

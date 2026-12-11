@@ -10,12 +10,6 @@
 extern sem_t g_clockInitSem;
 int g_clockStatus;
 
-enum CLOCK_STATE : int {
-    BEFORE_OPENED,
-    OPENED,
-    AFTER_CLOSING
-};
-
 void* ClockThread(void* arg) {
     if (arg == NULL) {
         g_clockStatus = -1;
@@ -26,25 +20,20 @@ void* ClockThread(void* arg) {
     g_clockStatus = 1;
     sem_post(&g_clockInitSem);
 
-    CLOCK_STATE state = BEFORE_OPENED;
-
     SimulationData* simulationData = (SimulationData*)(arg);
     simulationData->simulationTime = 0;
     while (1) {
         usleep(r_MICROSECOND_COUNTER_SLEEP_TIME);
         simulationData->simulationTime++;
-        switch (state) {
-        case BEFORE_OPENED:
-            if (simulationData->simulationTime >= TIME_START) {
-                simulationData->isOpen = true;
-                simulationData->hasStarted = true;
-                state = OPENED;
-            }
+        switch (simulationData->state) {
+        case SimulationState::CLOSED:
+            if (simulationData->simulationTime >= TIME_START)
+                simulationData->state = SimulationState::OPEN;
+            
             break;
-        case OPENED:
+        case SimulationState::OPEN:
             if (simulationData->simulationTime >= TIME_END) {
-                simulationData->isOpen = false;
-                state = AFTER_CLOSING;
+                simulationData->state = SimulationState::TIMED_CLOSING;
                 kill(getpid(), SIGINT);
             }
             break;

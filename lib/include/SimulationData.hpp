@@ -180,10 +180,16 @@ enum class MainSemaphoreArray : uint16_t {
     Count
 };
 
+enum class SimulationState : uint8_t {
+    CLOSED,
+    OPEN,
+    TIMED_CLOSING,
+    EVAC
+};
+
 struct SimulationData {
     uint16_t parkSize = 0;
-    bool hasStarted = 0;
-    bool isOpen = 0;
+    SimulationState state = SimulationState::CLOSED;
     pid_t cashierPID = 0;
     pid_t mainPID = 0;
     std::array<__pid_t, ATTRACTION_COUNT> attractionPID = { 0 };

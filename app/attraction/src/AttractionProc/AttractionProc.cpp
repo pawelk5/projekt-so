@@ -83,7 +83,7 @@ void AttractionProc::pInitImpl() {
 }
 
 void AttractionProc::Run() {
-    while (m_sharedMemory->GetData()->isOpen || !m_sharedMemory->GetData()->hasStarted) {
+    while (m_sharedMemory->GetData()->state <= SimulationState::OPEN) {
         auto timeout = pGetNextTimeout();
 
         m_eventSemaphore->Wait(1, false, false, timeout);
@@ -201,7 +201,7 @@ bool AttractionProc::pRegisterClient(const AttractionMQMessage& message, std::sh
     auto replyPID = message.senderPID;
     try {
         auto msgContent = std::get<EnterAttraction>(message.content);
-        bool allowed = m_sharedMemory->GetData()->isOpen && !paused;
+        bool allowed = m_sharedMemory->GetData()->state == SimulationState::OPEN && !paused;
 
         if (allowed) {
             allowed = MeetsAttractionCriteria(GetAttractionID(), 

@@ -52,7 +52,7 @@ void CashierProc::pInitImpl() {
 }
 
 void CashierProc::Run() {
-    while ((m_sharedMemory->GetData()->isOpen || m_clients.size() > 0 || m_registerQueue->GetMessageCount() > 0 || !m_sharedMemory->GetData()->hasStarted)
+    while ((m_sharedMemory->GetData()->state <= SimulationState::OPEN || m_clients.size() > 0 || m_registerQueue->GetMessageCount() > 0)
             && !m_terminated) {
         m_eventSemaphore->Wait(1, true);
         pHandleRegisterMQ();
@@ -172,7 +172,7 @@ bool CashierProc::pRegisterClient(const RegisterMQMessage& message) {
     auto replyPID = message.senderPID;
     try {
         auto msgContent = std::get<EnterPark>(message.content);
-        bool allowed = m_sharedMemory->GetData()->isOpen;
+        bool allowed = m_sharedMemory->GetData()->state == SimulationState::OPEN;
 
         if ((m_sharedMemory->GetData()->parkSize < m_clientCounter + (msgContent.hasChild + 1)) && allowed)
             return false;
@@ -277,11 +277,12 @@ bool CashierProc::pSendReply(pid_t pid, const ClientMQMessage& msg) {
 }
 
 void CashierProc::HandleSigUsr1() {
-    pSignalAllClients();
+    if (m_sharedMemory->GetData()->state == SimulationState::EVAC)
+        pSignalAllClients();
 }
 
 void CashierProc::HandleSigTerm() {
-    if (m_sharedMemory->GetData()->isOpen)
+    if (m_sharedMemory->GetData()->state == SimulationState::OPEN)
         return;
 
     pLogMessage("Kasa otrzymuje sygnal zatrzymania pracy (SIGTERM)!");
