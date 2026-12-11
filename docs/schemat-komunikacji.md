@@ -6,6 +6,13 @@
 
 - Komunikat z `senderPID == -1` kończy działanie loggera (specjalny typ wiadomości wysyłany przez MainProc w trakcie zamykania symulacji)
 
+### ClockService
+- ClockService po inicjalizacji wykonuje Signal na semaforze [`g_clockInitSem`](../app/main/src/ClockService/ClockService.cpp), na którym czeka MainProc
+
+- Wątek ClockService wykonuje sleep na odpowiedni czas i inkrementuje czas wewnętrzy symulacji
+
+- Kończy pracę jako ostatni przez wywołanie `pthread_cancel` przez destruktor [`MainProc`](../app/main/src/MainProc/MainProc.cpp)
+
 ### Klient (wchodzenie do parku)
 - Klient wysyła wiadomość typu `EnterPark` do kolejki komunikatów kasy i wykonuje Signal na semaforze [`CashierEvent`](../lib/include/SimulationData.hpp) (semafor zliczający zdarzenia kasy)
 - Kasa odbiera wiadomość, zapisuje do własnego wektora z zapytaniami o wejście do parku (segreguje osobno klientów ze statusem VIP i tych bez)
@@ -53,10 +60,15 @@ Typy struktur są opisane w pliku [RegisterMQ.hpp](../lib/include/MessageTypes/R
 - Kierownik obsługuje sygnały `SIGUSR1` i `SIGUSR2`, które przerywają i kontynuują generowanie klientów
 - Jeżeli generowanie klientów jest przerwane, to kierownik czeka na semaforze ([`MainPause`](../lib/include/SimulationData.hpp))
 
-### Sygnał zamknięcia parku
-- Kierownik otrzymuje sygnał `SIGINT` lub `SIGTERM`, ustawia flagę `isOpen` w pamięci dzielonej na `false`
+### Sygnał zamknięcia parku - ewakuacja
+- Kierownik otrzymuje sygnał `SIGINT` lub `SIGTERM`, ustawia stan symulacji na `EVAC`
 - Kierownik wysyła sygnał `SIGUSR1` do kasy i `SIGINT` do restauracji
 - Kasa wysyła `SIGUSR1` do wszystkich klientów znajdujących się w parku
 - Restauracja wysyła `SIGUSR1` do wszystkich klientów znajdujących się w restauracji
+
+### Zamknięcie zgodne z czasem
+- Kierownik wysyła sam do siebie `SIGINT`, stan symulacji jest ustawiany na `TIMED_CLOSING`
+- Na semaforze zliczającego zdarzenia dla każdego pracownika wykonywana jest operacja `POST`
+- Każdy pracownik rejestruje zamknięcie parku, wypuszcza klientów z atrakcji/parku
 
 **Kasa i restauracja czekają aż wszyscy klienci opuszczą park (wyślą wiadomość o opuszczeniu).**

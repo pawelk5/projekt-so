@@ -9,7 +9,6 @@
 #include <string>
 
 static volatile bool paused = false;
-static volatile bool evac = false;
 
 void SigUsr1(int sig) {
     paused = true;
@@ -22,7 +21,6 @@ void SigUsr2(int sig) {
 }
 
 void SigInt(int sig) {
-    evac = true;
     RestaurantProc::Get().HandleSigint();
 }
 
@@ -39,13 +37,13 @@ void RestaurantProc::Run() {
         auto timeout = pGetNextTimeout();
 
         m_eventSemaphore->Wait(1, false, false, timeout);
-        if (!evac && !paused && m_handler) {
+        if (m_sharedMemory->GetData()->state != SimulationState::EVAC && !paused && m_handler) {
             if (m_handler->Finished(m_sharedMemory->GetData()->simulationTime))
                 m_handler = nullptr;
         }
 
         pHandleRestaurantMQ();
-        if (!m_handler && !paused && !evac)
+        if (!m_handler && !paused && m_sharedMemory->GetData()->state != SimulationState::EVAC)
             pCreateAttractionHandler();
 
     }

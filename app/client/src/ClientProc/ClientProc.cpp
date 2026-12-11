@@ -49,9 +49,6 @@ void ClientProc::pInitImpl() {
 }
 
 void ClientProc::Run() {
-    //if (!m_sharedMemory->GetData()->isOpen)
-    //    return;
-    
     if (RandomChance(0.1f))
         pVisitRestaurant();
     pRemoveAllMQs();
