@@ -7,11 +7,9 @@
 #include <iostream>
 
 AttractionHandler::AttractionHandler(const AttractionHandlerData& param) 
-    :m_data(param)
+    :m_data(param), m_started(false), m_released(false), m_finishTime(-1)
 {
     m_data.leaveSemaphore->SetValue(0);
-    m_finishTime = -1;
-    m_started = m_released = false;
 }
 
 AttractionHandler::~AttractionHandler() {

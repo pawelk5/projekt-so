@@ -59,12 +59,15 @@ void ClientProc::pLeaveAttraction(int attractionID) {
     if (!pGetAttractionMQ(attractionID, false))
         return;
 
-    bool result = pSendAttractionMQMessage(exitMsg, true);
-    
-    m_semaphoreArray->GetSemaphore((uint16_t)MainSemaphoreArray::AttractionEvent1 + attractionID)->Signal();
+    if (m_sharedMemory->GetData()->state <= SimulationState::OPEN) 
+        return;
 
+    bool result = pSendAttractionMQMessage(exitMsg, true);
     if (!result)
         pLogMessage("Wychodzi z atrakcji, nie mogl sie polaczyc z kolejka komunikatow pracownika!");
+    m_semaphoreArray->GetSemaphore((uint16_t)MainSemaphoreArray::AttractionEvent1 + attractionID)->Signal();
+
+    
 }
 
 void ClientProc::pVisitAttraction(int attractionID) {
@@ -78,22 +81,28 @@ void ClientProc::pVisitAttraction(int attractionID) {
 
     if (semID != -1) {
         // klient w atrakcji
-        
         int attractionTime;
         if (ct_attractionConfig.canLeave && RandomChance(0.1f))
             attractionTime = RandomInt(5, ct_attractionConfig.duration);
         else
             attractionTime = ct_attractionConfig.duration;
         auto attractionSem = m_semaphoreArray->GetSemaphore(semID);
+        int enterTime = m_sharedMemory->GetData()->simulationTime;
+
 
         pLogMessage("Klient wchodzi do atrakcji " + std::to_string(attractionID));
-        if (!attractionSem->Wait(1, false, false, ct_attractionConfig.canLeave ? attractionTime * r_SIMULATION_MINUTE_DURATION : -1.f)) {
-            if (!m_evac) {
-                pLogMessage("Klient wychodzi z atrakcji " + std::to_string(attractionID) + " (timeout/interrupt) - przed czasem");
-                pLeaveAttraction(attractionID);
-            }
-            else
+        float timeout = ct_attractionConfig.canLeave ? (float)attractionTime : ct_attractionConfig.duration;
+        timeout *= r_SIMULATION_MINUTE_DURATION;
+        if (!attractionSem->Wait(1, false, false, timeout)) {
+            if (m_evac) {
                 pLogMessage("Klient wychodzi z atrakcji " + std::to_string(attractionID) + " (ewakuacja)");
+                return;
+            }
+        }
+
+        if (m_sharedMemory->GetData()->simulationTime < enterTime + ct_attractionConfig.duration){
+            pLogMessage("Klient wychodzi z atrakcji " + std::to_string(attractionID) + " (timeout/interrupt) - przed czasem");
+            pLeaveAttraction(attractionID);
         }
         else
             pLogMessage("Klient wychodzi z atrakcji " + std::to_string(attractionID) + " (semop) - zgodnie z czasem");

@@ -33,19 +33,21 @@ RestaurantProc& RestaurantProc::Get() {
 }
 
 void RestaurantProc::Run() {
-    while (m_sharedMemory->GetData()->state <= SimulationState::OPEN || (m_handler && !m_handler->IsEmpty())) {
+    while (m_sharedMemory->GetData()->state <= SimulationState::OPEN || m_handler) {
         auto timeout = pGetNextTimeout();
 
         m_eventSemaphore->Wait(1, false, false, timeout);
-        if (m_sharedMemory->GetData()->state != SimulationState::EVAC && !paused && m_handler) {
-            if (m_handler->Finished(m_sharedMemory->GetData()->simulationTime))
+        
+        if (m_handler) {
+            if (m_sharedMemory->GetData()->state > SimulationState::OPEN)
+                m_handler->ReleaseClients();
+            if (m_handler->Finished(m_sharedMemory->GetData()->simulationTime) || m_handler->IsEmpty())
                 m_handler = nullptr;
         }
-
-        pHandleRestaurantMQ();
-        if (!m_handler && !paused && m_sharedMemory->GetData()->state != SimulationState::EVAC)
+        else if (!paused && m_sharedMemory->GetData()->state == SimulationState::OPEN)
             pCreateAttractionHandler();
-
+        
+        pHandleRestaurantMQ();
     }
 }
 
@@ -102,7 +104,7 @@ void RestaurantProc::pHandleRestaurantMQ() {
             std::cerr << "Zly typ wiadomosci!" << std::endl;
         }
     } catch (std::exception e) {
-        std::cerr << "BLAD komunikacji z klientem (restauracja)!\n" << e.what() << std::endl;
+        pLogMessage("BLAD komunikacji z klientem (restauracja)!");
     }
 }
 
@@ -115,11 +117,12 @@ void RestaurantProc::pCreateAttractionHandler() {
     };
 
     auto newHandler = std::make_shared<AttractionHandler>(newHandlerData);
-    while (m_enterQueue.size() > 0) {
-        if (!pRegisterClient(m_enterQueue[0], newHandler))
+
+    for (auto& enterMsg : m_enterQueue) {
+        if (!pRegisterClient(enterMsg, newHandler))
             break;
-        m_enterQueue.erase(m_enterQueue.begin());
     }
+    m_enterQueue.clear();
     
     if (!newHandler->IsEmpty()) {
         m_handler = newHandler;
@@ -135,7 +138,6 @@ void RestaurantProc::pCloseImpl() {
         if (m_sharedMemory->GetData()->attractionPID.at(RESTAURANT_INDEX) == getpid())  
             m_sharedMemory->GetData()->attractionPID.at(RESTAURANT_INDEX) = 0;
     });
-
     m_restaurantMQ = nullptr;
     m_replyMQ = nullptr;
 
@@ -236,9 +238,11 @@ void RestaurantProc::pHandleEnterRestaurant(const RestaurantMQMessage& message) 
 }
 
 void RestaurantProc::pRemoveClient(pid_t pid) {
-    if (m_handler)
-        m_handler->RemoveClient(pid);
+    if (!m_handler)
+        return;
 
+    m_handler->RemoveClient(pid);
+        
     pLogMessage("W resturacji jest " 
         + std::to_string(m_handler->GetClientCount()) + "/" +
         std::to_string(cm_attractionConfig.maxClientsPerHandler) + " klientów!");
@@ -288,7 +292,7 @@ void RestaurantProc::pSendBill(pid_t pid) {
 
 float RestaurantProc::pGetNextTimeout() {
     float nextTimeout = -1.f;
-    if (m_handler)
+    if (m_handler && !m_handler->IsEmpty())
         nextTimeout = m_handler->GetAttractionFinishTime() * r_SIMULATION_MINUTE_DURATION;
 
     return nextTimeout;

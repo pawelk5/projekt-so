@@ -17,6 +17,8 @@
 
 extern int g_loggerStatus;
 extern int g_clockStatus;
+sem_t g_loggerInitSem;
+sem_t g_clockInitSem;
 
 static volatile bool paused = false;
 
@@ -127,7 +129,6 @@ void MainProc::pOpenAllLoopSemaphores() {
 
 void MainProc::pCreateLoggerThread() {
     // init thread start semaphore
-    sem_t g_loggerInitSem;
     if (sem_init(&g_loggerInitSem, 0, 0) == -1)
         throw std::runtime_error("Couldn't create logger init semaphore!");
 
@@ -143,7 +144,6 @@ void MainProc::pCreateLoggerThread() {
 
 void MainProc::pCreateClockThread() {
     // init thread start semaphore
-    sem_t g_clockInitSem;
     if (sem_init(&g_clockInitSem, 0, 0) == -1)
         throw std::runtime_error("Couldn't create clock init semaphore!");
 
