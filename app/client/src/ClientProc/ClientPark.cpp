@@ -88,7 +88,7 @@ void ClientProc::pLeavePark(bool visitedRestaurant) {
         return;
     }
 
-    auto msg = m_clientQueue->ReceiveMessage(true, r_CLIENT_MQ_TIMEOUT);
+    auto msg = m_clientQueue->ReceiveMessage(true, r_SHORT_EXCHANGE_TIMEOUT);
     if (!msg) {
         pLogMessage("Wychodzi z parku bez odebrania rachunku (blad komunikacji)!");
         return;

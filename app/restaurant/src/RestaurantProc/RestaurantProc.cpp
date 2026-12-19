@@ -41,7 +41,7 @@ void RestaurantProc::Run() {
         if (m_handler) {
             if (m_sharedMemory->GetData()->state > SimulationState::OPEN)
                 m_handler->ReleaseClients();
-            if (m_handler->Finished(m_sharedMemory->GetData()->simulationTime) || m_handler->IsEmpty())
+            if (m_handler->IsEmpty())
                 m_handler = nullptr;
         }
         else if (!paused && m_sharedMemory->GetData()->state == SimulationState::OPEN)

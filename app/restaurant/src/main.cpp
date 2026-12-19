@@ -10,7 +10,7 @@ int main() {
     } catch (const std::exception& e) {
         std::cerr << PROC_NAME << ": " << e.what() << std::endl;
         std::cerr << PROC_NAME << ": errno " << errno << std::endl;
-    } 
+    }
 
     try {
         RestaurantProc::Get().Close();

@@ -49,7 +49,7 @@ void ClientProc::pInitImpl() {
 }
 
 void ClientProc::Run() {
-    if (RandomChance(0.1f))
+    if (RandomChance(0.1f) && m_sharedMemory->GetData()->state == SimulationState::OPEN)
         pVisitRestaurant();
     pRemoveAllMQs();
 
@@ -94,7 +94,7 @@ void ClientProc::Run() {
     pLeavePark(m_visitedRestaurant);
     pRemoveAllMQs();
 
-    if (RandomChance(0.1f))
+    if (RandomChance(0.1f) && m_sharedMemory->GetData()->state == SimulationState::OPEN)
         pVisitRestaurant();
     pRemoveAllMQs();
 }
@@ -138,7 +138,7 @@ bool ClientProc::pCreateAttractionReplyMQ(short attractionID) {
 bool ClientProc::pGetRegisterMQ(bool blocking) {
     m_registerMQ = GetRegisterMQ(m_sharedMemory->GetData()->cashierPID, false, [this] {
         if (errno == ENOENT) {
-            pLogMessage("BLAD: Kasa zostala zamknieta przed wyslaniem wiadomosci!");
+            pLogMessage("BLAD: Kasa zostala zamknieta przed wyslaniem wiadomosci (getMQ)!");
             return true;
         }
 
@@ -151,7 +151,7 @@ bool ClientProc::pGetRegisterMQ(bool blocking) {
 bool ClientProc::pGetAttractionMQ(short attractionID, bool blocking) {
     m_attractionMQ = GetAttractionMQ(m_sharedMemory->GetData()->attractionPID.at(attractionID), false, [this] {
         if (errno == ENOENT) {
-            pLogMessage("BLAD: Atrakcja zostala zamknieta przed wyslaniem wiadomosci!");
+            pLogMessage("BLAD: Atrakcja zostala zamknieta przed wyslaniem wiadomosci (getMQ)!");
             return true;
         }
         return false;
@@ -163,7 +163,7 @@ bool ClientProc::pGetAttractionMQ(short attractionID, bool blocking) {
 bool ClientProc::pGetRestaurantMQ(bool blocking) {
     m_restaurantMQ = GetRestaurantMQ(m_sharedMemory->GetData()->attractionPID.at(RESTAURANT_INDEX), false, [this] {
         if (errno == ENOENT) {
-            pLogMessage("BLAD: Restauracja zostala zamknieta przed wyslaniem wiadomosci!");
+            pLogMessage("BLAD: Restauracja zostala zamknieta przed wyslaniem wiadomosci (getMQ)!");
             return true;
         }
         return false;
@@ -176,7 +176,7 @@ bool ClientProc::pGetRestaurantMQ(bool blocking) {
 bool ClientProc::pSendRegisterMQMessage(const RegisterMQMessage& msg, bool timeout) {
     return m_registerMQ->SendMessage(msg, [this] {
         if (errno == EBADF) {
-            pLogMessage("BLAD: Kasa zostala zamknieta przed wyslaniem wiadomosci!");
+            pLogMessage("BLAD: Kasa zostala zamknieta przed wyslaniem wiadomosci (sendMQ)!");
             return true;
         }
         return false;
@@ -186,7 +186,7 @@ bool ClientProc::pSendRegisterMQMessage(const RegisterMQMessage& msg, bool timeo
 bool ClientProc::pSendAttractionMQMessage(const AttractionMQMessage& msg, bool timeout) {
     return m_attractionMQ->SendMessage(msg, [this] {
         if (errno == EBADF) {
-            pLogMessage("BLAD: Atrakcja zostala zamknieta przed wyslaniem wiadomosci!");
+            pLogMessage("BLAD: Atrakcja zostala zamknieta przed wyslaniem wiadomosci (sendMQ)!");
             return true;
         }
         return false;
@@ -196,7 +196,7 @@ bool ClientProc::pSendAttractionMQMessage(const AttractionMQMessage& msg, bool t
 bool ClientProc::pSendRestaurantMQMessage(const RestaurantMQMessage& msg, bool timeout) {
     return m_restaurantMQ->SendMessage(msg, [this] {
         if (errno == EBADF) {
-            pLogMessage("BLAD: Restauracja zostala zamknieta przed wyslaniem wiadomosci!");
+            pLogMessage("BLAD: Restauracja zostala zamknieta przed wyslaniem wiadomosci (sendMQ)!");
             return true;
         }
         return false;

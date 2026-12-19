@@ -73,6 +73,6 @@ void AttractionHandler::ReleaseClients() {
     if (m_released)
         return;
 
-    m_data.leaveSemaphore->Signal(m_clientList.size());
+    m_data.leaveSemaphore->Signal(m_data.maxCientCount);
     m_released = true;
 }

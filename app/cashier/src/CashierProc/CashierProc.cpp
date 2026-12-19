@@ -126,7 +126,7 @@ void CashierProc::pHandleEnterPark(const RegisterMQMessage& message) {
 void CashierProc::pHandleExitPark(const RegisterMQMessage& message) {
     auto replyPID = message.senderPID;
     if (!m_clients.contains(replyPID)) {
-        pLogMessage("Blad: klient (" + std::to_string(replyPID) + ") spoza parku wyslal wiadomosc o wyjsciu z parku!");
+        pLogMessage("BLAD: klient (" + std::to_string(replyPID) + ") spoza parku wyslal wiadomosc o wyjsciu z parku!");
         return;
     }
 
@@ -256,7 +256,7 @@ void CashierProc::pRemoveClient(pid_t pid) {
 bool CashierProc::pCreateReplyMQ(pid_t pid) {
     m_replyMQ = GetClientParkMQ(pid, false, [this, pid] {
         if (errno == ENOENT) {
-            pLogMessage("Klient " + std::to_string(pid) + " przestal dzialac przed odebraniem wiadomosci z kasy!");
+            pLogMessage("Klient " + std::to_string(pid) + " przestal dzialac przed wejsciem do parku/potwierdzeniem rachunku!");
             return true;
         }
         return false;

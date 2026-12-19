@@ -35,13 +35,6 @@ timespec CreateTimestamp(float add) {
 }
 
 std::string CreateLogMessage(const LoggerMQMessage& message) {
-    /*std::tm localtime;
-    localtime_r(&message.timestamp, &localtime);
-
-    std::stringstream msg;
-    msg << "[" << std::put_time(&localtime, "%Y-%m-%d %H:%M:%S") << "] " << "(" << message.senderPID << "): ";
-    msg << message.message.data() << "\n";
-    return msg.str();*/
     int day = message.simulationTime / (60*24);
     int hour = (message.simulationTime / 60) % 24;
     int minute = message.simulationTime % 60;

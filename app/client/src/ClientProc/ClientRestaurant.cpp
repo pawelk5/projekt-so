@@ -115,7 +115,7 @@ void ClientProc::pLeaveRestaurant() {
     if (m_enteredPark || !m_clientQueue)
         return;    
 
-    auto msg = m_clientQueue->ReceiveMessage(true, r_CLIENT_MQ_TIMEOUT);
+    auto msg = m_clientQueue->ReceiveMessage(true, r_SHORT_EXCHANGE_TIMEOUT);
     if (!msg) {
         pLogMessage("Wychodzi z restauracji, nie mogl otrzymac rachunku!");
         return;

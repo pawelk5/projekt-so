@@ -34,7 +34,7 @@ constexpr float CHILD_PROB = 0.6;
 constexpr int CLIENT_SPAWN_TIME_MIN = 100;
 constexpr int CLIENT_SPAWN_TIME_MAX = 250;
 constexpr int CLIENT_MQ_TIMEOUT = 10.f;
-constexpr int DEFAULT_MQ_TIMEOUT = 2.f;
+constexpr int SHORT_EXCHANGE_TIMEOUT = 2.f;
 
 constexpr int TIME_START = 30;
 constexpr int TIME_END = 60;
@@ -47,8 +47,8 @@ constexpr float VIP_PROB = 0.01;
 constexpr float CHILD_PROB = 0.6;
 constexpr int CLIENT_SPAWN_TIME_MIN = 25000;
 constexpr int CLIENT_SPAWN_TIME_MAX = 250000;
-constexpr float CLIENT_MQ_TIMEOUT = 10.f;
-constexpr float SHORT_EXCHANGE_TIMEOUT = 1.f;
+constexpr float CLIENT_MQ_TIMEOUT = 20.f;
+constexpr float SHORT_EXCHANGE_TIMEOUT = 20.f;
 
 constexpr int TIME_START = 30;
 constexpr int TIME_END = 600;
@@ -65,8 +65,14 @@ constexpr std::array<const char*, 5> logFileNames {
 };
 
 /// CONFIG CHECK
-static_assert(CLIENT_MQ_TIMEOUT >= 0.f, "czas timeoutu klienta w kolejce jest mniejszy od zera!");
-static_assert(SHORT_EXCHANGE_TIMEOUT >= 0.f, "czas timeoutu kas/atrakcji jest mniejszy od zera!");
+constexpr float r_CLIENT_MQ_TIMEOUT = CLIENT_MQ_TIMEOUT / TIME_SCALE;
+constexpr float r_SHORT_EXCHANGE_TIMEOUT = SHORT_EXCHANGE_TIMEOUT / TIME_SCALE;
+constexpr float r_SIMULATION_MINUTE_DURATION = (1.f/TIME_SCALE);
+constexpr long r_MICROSECOND_COUNTER_SLEEP_TIME = long(r_SIMULATION_MINUTE_DURATION * 1000000.f);
+
+/// CONFIG CHECK
+static_assert(r_CLIENT_MQ_TIMEOUT >= 1.f, "czas timeoutu klienta w kolejce jest mniejszy od minuty!");
+static_assert(r_SHORT_EXCHANGE_TIMEOUT >= 1.f, "czas timeoutu kas/atrakcji jest mniejszy od minuty!");
 
 static_assert(CLIENT_SPAWN_TIME_MIN > 0, "minimalny czas tworzenia klientow musi byc wiekszy od 0");
 static_assert(CLIENT_SPAWN_TIME_MIN <= CLIENT_SPAWN_TIME_MAX, "minimalny czas tworzenia klientow jest wiekszy od maksymalnego czasu");
@@ -87,7 +93,3 @@ static_assert(TIME_END >= 0, "czas zamknięcia musi być większy od zera!");
 static_assert(TIME_START < TIME_END, "czas zamknięcia większy od czasu otwarcia!");
 static_assert(TIME_SCALE >= 1.f, "skalowanie czasu większe bądź równe 1!");
 
-constexpr float r_CLIENT_MQ_TIMEOUT = CLIENT_MQ_TIMEOUT / TIME_SCALE;
-constexpr float r_SHORT_EXCHANGE_TIMEOUT = SHORT_EXCHANGE_TIMEOUT / TIME_SCALE;
-constexpr float r_SIMULATION_MINUTE_DURATION = (1.f/TIME_SCALE);
-constexpr long r_MICROSECOND_COUNTER_SLEEP_TIME = long(r_SIMULATION_MINUTE_DURATION * 1000000.f);

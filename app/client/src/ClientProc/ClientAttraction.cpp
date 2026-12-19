@@ -6,6 +6,7 @@
 #include "PredefinedMQ.hpp"
 #include "SimulationData.hpp"
 #include "Utils.hpp"
+#include <cerrno>
 #include <cstdio>
 #include <ctime>
 #include <string>
@@ -66,8 +67,6 @@ void ClientProc::pLeaveAttraction(int attractionID) {
     if (!result)
         pLogMessage("Wychodzi z atrakcji, nie mogl sie polaczyc z kolejka komunikatow pracownika!");
     m_semaphoreArray->GetSemaphore((uint16_t)MainSemaphoreArray::AttractionEvent1 + attractionID)->Signal();
-
-    
 }
 
 void ClientProc::pVisitAttraction(int attractionID) {
@@ -91,18 +90,19 @@ void ClientProc::pVisitAttraction(int attractionID) {
 
 
         pLogMessage("Klient wchodzi do atrakcji " + std::to_string(attractionID));
-        float timeout = ct_attractionConfig.canLeave ? (float)attractionTime : ct_attractionConfig.duration;
-        timeout *= r_SIMULATION_MINUTE_DURATION;
-        if (!attractionSem->Wait(1, false, false, timeout)) {
+        float timeout = ct_attractionConfig.canLeave ? (float)attractionTime * r_SIMULATION_MINUTE_DURATION : -1.f;
+        //timeout *= r_SIMULATION_MINUTE_DURATION;
+
+        auto waitResult = attractionSem->Wait(1, false, false, timeout);
+        if (!waitResult) {
             if (m_evac) {
                 pLogMessage("Klient wychodzi z atrakcji " + std::to_string(attractionID) + " (ewakuacja)");
                 return;
             }
-        }
-
-        if (m_sharedMemory->GetData()->simulationTime < enterTime + ct_attractionConfig.duration){
-            pLogMessage("Klient wychodzi z atrakcji " + std::to_string(attractionID) + " (timeout/interrupt) - przed czasem");
-            pLeaveAttraction(attractionID);
+            else if (errno == EINTR || errno == EAGAIN) {
+                pLogMessage("Klient wychodzi z atrakcji " + std::to_string(attractionID) + " (timeout/interrupt) - przed czasem");
+                pLeaveAttraction(attractionID);
+            }
         }
         else
             pLogMessage("Klient wychodzi z atrakcji " + std::to_string(attractionID) + " (semop) - zgodnie z czasem");
