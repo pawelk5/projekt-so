@@ -85,6 +85,7 @@ void AttractionProc::pInitImpl() {
 void AttractionProc::Run() {
     while (m_sharedMemory->GetData()->state <= SimulationState::OPEN) {
         auto timeout = pGetNextTimeout();
+        m_eventSemaphore->Wait(1, false, false, timeout);
 
         if (m_sharedMemory->GetData()->state > SimulationState::OPEN) {
             for (auto& handler : m_attractionHandlers) {
@@ -93,10 +94,9 @@ void AttractionProc::Run() {
             }
         }
 
-        m_eventSemaphore->Wait(1, false, false, timeout);
         for (auto& handler : m_attractionHandlers) {
             if (handler.second) {
-                if (handler.second->Finished(m_sharedMemory->GetData()->simulationTime)) {
+                if (handler.second->Finished(m_sharedMemory->GetData()->simulationTime) || handler.second->IsEmpty()) {
                     pLogMessage("Atrakcja " + std::to_string(GetAttractionID()) +
                      ", jednostka " + std::to_string(handler.first - GetFirstHandlerSemaphoreID(GetAttractionID())) + " konczy prace!");
                     handler.second = nullptr;

@@ -200,7 +200,7 @@ bool CashierProc::pRegisterClient(const RegisterMQMessage& message) {
 
         if (msg->mType == ClientMessageType::ACK) {
             // CLIENT ENTERS PARK
-            pLogMessage("klient " + std::to_string(replyPID) + " wchodzi do parku!");
+            pLogMessage("klient " + std::to_string(replyPID) + " wchodzi do parku, bilet: " + std::to_string((int)msgContent.ticketType) + "!");
 
             ClientData data {
                 .hasChild = msgContent.hasChild,
@@ -227,20 +227,20 @@ float CashierProc::pCalculatePrice(pid_t pid, bool usedRestaurant) {
     const auto ct_ticketData = TicketConfig.at(m_clients.at(pid).ticketType);
     float price = ct_ticketData.price;
 
-    // overtime
-    int overtime = (ct_clientData.entryTime + ct_ticketData.time) - m_sharedMemory->GetData()->simulationTime;
-
-    if (overtime > 0) {
-        float mfactor = 1.0f + (float)overtime / ct_ticketData.time;
-        price *= mfactor;
-    }
-
     // ticket for child
     if (ct_clientData.hasChild)
         price *= 1.5f;
 
     if (usedRestaurant)
         price += 40.f + (20.f * ct_clientData.hasChild);
+
+    // overtime
+    int overtime = m_sharedMemory->GetData()->simulationTime - (ct_clientData.entryTime + ct_ticketData.time);
+
+    if (overtime > 0) {
+        float mfactor = 1.0f + (float)overtime / (float)ct_ticketData.time;
+        price *= mfactor;
+    }
 
     return price;
 }
