@@ -20,6 +20,7 @@
 #define LOGGER_MESSAGE_MAX_LENGTH 256
 
 #define MAIN_LOG_PATH "main.log"
+#define PROC_DATA_LOG_PATH "proc_data.log"
 #define CASHIER_LOG_PATH "cashier.log"
 #define ATTRACTION_LOG_PATH "attraction.log"
 #define RESTAURANT_LOG_PATH "restaurant.log"
@@ -47,8 +48,8 @@ constexpr float VIP_PROB = 0.01;
 constexpr float CHILD_PROB = 0.6;
 constexpr int CLIENT_SPAWN_TIME_MIN = 25000;
 constexpr int CLIENT_SPAWN_TIME_MAX = 250000;
-constexpr float CLIENT_MQ_TIMEOUT = 20.f;
-constexpr float SHORT_EXCHANGE_TIMEOUT = 20.f;
+constexpr float CLIENT_MQ_TIMEOUT = 1.f;
+constexpr float SHORT_EXCHANGE_TIMEOUT = 1.f;
 
 constexpr int TIME_START = 30;
 constexpr int TIME_END = 600;
@@ -56,8 +57,9 @@ constexpr float TIME_SCALE = 20.f;
 
 #endif
 
-constexpr std::array<const char*, 5> logFileNames {
+constexpr std::array<const char*, 6> logFileNames {
     MAIN_LOG_PATH,
+    PROC_DATA_LOG_PATH,
     CASHIER_LOG_PATH,
     ATTRACTION_LOG_PATH,
     RESTAURANT_LOG_PATH,
@@ -65,14 +67,14 @@ constexpr std::array<const char*, 5> logFileNames {
 };
 
 /// CONFIG CHECK
-constexpr float r_CLIENT_MQ_TIMEOUT = CLIENT_MQ_TIMEOUT / TIME_SCALE;
-constexpr float r_SHORT_EXCHANGE_TIMEOUT = SHORT_EXCHANGE_TIMEOUT / TIME_SCALE;
+constexpr float r_CLIENT_MQ_TIMEOUT = CLIENT_MQ_TIMEOUT;
+constexpr float r_SHORT_EXCHANGE_TIMEOUT = SHORT_EXCHANGE_TIMEOUT;
 constexpr float r_SIMULATION_MINUTE_DURATION = (1.f/TIME_SCALE);
 constexpr long r_MICROSECOND_COUNTER_SLEEP_TIME = long(r_SIMULATION_MINUTE_DURATION * 1000000.f);
 
 /// CONFIG CHECK
-static_assert(r_CLIENT_MQ_TIMEOUT >= 1.f, "czas timeoutu klienta w kolejce jest mniejszy od minuty!");
-static_assert(r_SHORT_EXCHANGE_TIMEOUT >= 1.f, "czas timeoutu kas/atrakcji jest mniejszy od minuty!");
+static_assert(CLIENT_MQ_TIMEOUT >= 1.f, "czas timeoutu klienta w kolejce jest mniejszy od minuty!");
+static_assert(SHORT_EXCHANGE_TIMEOUT >= 1.f, "czas timeoutu kas/atrakcji jest mniejszy od minuty!");
 
 static_assert(CLIENT_SPAWN_TIME_MIN > 0, "minimalny czas tworzenia klientow musi byc wiekszy od 0");
 static_assert(CLIENT_SPAWN_TIME_MIN <= CLIENT_SPAWN_TIME_MAX, "minimalny czas tworzenia klientow jest wiekszy od maksymalnego czasu");

@@ -77,7 +77,7 @@ ClientMQ GetClientParkMQ(pid_t clientPID, bool client, const std::function<bool(
 }
 
 ClientMQ GetClientAttractionMQ(pid_t clientPID, short attractionID, bool client, const std::function<bool()>& errorHandler) {
-    return __GetClientMQ(clientPID, client, errorHandler, "-attraction-" + std::to_string(attractionID));
+    return __GetClientMQ(clientPID, client, errorHandler, "-attraction-" + std::to_string(attractionID + 1));
 }
 
 ClientMQ GetClientRestaurantMQ(pid_t clientPID, bool client, const std::function<bool()>& errorHandler) {

@@ -161,7 +161,7 @@ void CashierProc::pHandleExitPark(const RegisterMQMessage& message) {
     } catch (const std::exception& e) {
         // client left the queue before response
         pLogMessage("Przy obsludze klienta " + std::to_string(replyPID) + " nastapil blad w komunikacji!");
-        pLogMessage((std::string)"BLAD: " + e.what());
+        pLogMessage("BLAD: " + (std::string)e.what());
     }
 
     m_replyMQ = nullptr;
@@ -215,7 +215,7 @@ bool CashierProc::pRegisterClient(const RegisterMQMessage& message) {
     } catch (const std::exception& e) {
         // client left the queue before response
         pLogMessage("Przy obsludze klienta " + std::to_string(replyPID) + " nastapil blad w komunikacji!");
-        pLogMessage((std::string)"BLAD: " + e.what());
+        pLogMessage("BLAD: " + (std::string)e.what());
     }
 
     m_replyMQ = nullptr;

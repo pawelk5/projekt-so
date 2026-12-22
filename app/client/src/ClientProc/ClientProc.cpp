@@ -2,6 +2,7 @@
 #include "Config/Config.hpp"
 #include "MessageTypes/AttractionMQ.hpp"
 #include "MessageTypes/ClientMQ.hpp"
+#include "MessageTypes/LoggerMQ.hpp"
 #include "MessageTypes/RegisterMQ.hpp"
 #include "MessageTypes/RestaurantMQ.hpp"
 #include "PredefinedMQ.hpp"
@@ -230,9 +231,13 @@ void ClientProc::pGenerateClientData() {
 
     if (!m_data.hasChild) {
         m_data.childData = { 0, 0 };
-        return;
     }
-
-    m_data.childData.age = RandomInt(1, 13);
-    m_data.childData.height = RandomInt(50, 170);
+    else {
+        m_data.childData.age = RandomInt(1, 13);
+        m_data.childData.height = RandomInt(50, 170);
+    }
+    
+    pLogMessage("Klient" + std::string(m_data.isVip ? " VIP": "") + ", wiek: " + std::to_string(m_data.personData.age) + ", wzrost: " + std::to_string(m_data.personData.height)
+        + " dziecko?: " + (m_data.hasChild ? "tak, wiek: " + std::to_string(m_data.childData.age) + ", wzrost: " + std::to_string(m_data.childData.height) : "nie"),
+        LogType::PROC_INFO);
 }

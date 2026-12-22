@@ -26,7 +26,8 @@ int ClientProc::pEnterAttraction(int attractionID) {
 
     if (!pSendAttractionMQMessage(enterMsg, true))
         return -1;
-    
+    pLogMessage("Staje w kolejce do atrakcji " + std::to_string(attractionID + 1));
+
     m_semaphoreArray->GetSemaphore((uint16_t)MainSemaphoreArray::AttractionEvent1 + attractionID)->Signal();
 
     auto msg = m_clientQueue->ReceiveMessage(true, r_CLIENT_MQ_TIMEOUT);
@@ -83,28 +84,26 @@ void ClientProc::pVisitAttraction(int attractionID) {
         int attractionTime;
         if (ct_attractionConfig.canLeave && RandomChance(0.1f))
             attractionTime = RandomInt(5, ct_attractionConfig.duration);
-        else
-            attractionTime = ct_attractionConfig.duration;
+
         auto attractionSem = m_semaphoreArray->GetSemaphore(semID);
         int enterTime = m_sharedMemory->GetData()->simulationTime;
 
 
-        pLogMessage("Klient wchodzi do atrakcji " + std::to_string(attractionID));
+        pLogMessage("Klient wchodzi do atrakcji " + std::to_string(attractionID + 1));
         float timeout = ct_attractionConfig.canLeave ? (float)attractionTime * r_SIMULATION_MINUTE_DURATION : -1.f;
-        //timeout *= r_SIMULATION_MINUTE_DURATION;
 
         auto waitResult = attractionSem->Wait(1, false, false, timeout);
         if (!waitResult) {
             if (m_evac) {
-                pLogMessage("Klient wychodzi z atrakcji " + std::to_string(attractionID) + " (ewakuacja)");
+                pLogMessage("Klient wychodzi z atrakcji " + std::to_string(attractionID + 1) + " (ewakuacja)");
                 return;
             }
             else if (errno == EINTR || errno == EAGAIN) {
-                pLogMessage("Klient wychodzi z atrakcji " + std::to_string(attractionID) + " (timeout/interrupt) - przed czasem");
+                pLogMessage("Klient wychodzi z atrakcji " + std::to_string(attractionID + 1) + " (timeout/interrupt) - przed czasem");
                 pLeaveAttraction(attractionID);
             }
         }
         else
-            pLogMessage("Klient wychodzi z atrakcji " + std::to_string(attractionID) + " (semop) - zgodnie z czasem");
+            pLogMessage("Klient wychodzi z atrakcji " + std::to_string(attractionID + 1) + " (semop) - zgodnie z czasem");
     }
 }

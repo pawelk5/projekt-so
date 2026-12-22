@@ -15,10 +15,16 @@ enum class ProcessRole {
     CLIENT
 };
 
+enum class LogType {
+    PROC_INFO,
+    PROC_STATUS
+};
+
 struct LoggerMQMessage {
     pid_t senderPID;
     ProcessRole senderRole;
-
+    LogType logType;
+    
     int simulationTime;
     std::array<char, LOGGER_MESSAGE_MAX_LENGTH> message;
 };

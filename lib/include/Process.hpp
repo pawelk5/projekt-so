@@ -35,9 +35,10 @@ protected:
 
     /// Log message to a file (through logger service)
     /// \param message message to be logged
+    /// \param logType type of log (process data/process status)
     /// \param backupLogToStdout if true message will be printed to stdout if saving to file fails
     /// \param endWorkMessage if true the function will send special message signaling end of work for logger service
-    void pLogMessage(const std::string& message, bool backupLogToStdout = true, bool endWorkMessage = false);
+    void pLogMessage(const std::string& message, LogType logType = LogType::PROC_STATUS, bool backupLogToStdout = true, bool endWorkMessage = false);
 
     /// Sets process role, used with logging
     void pSetProcessRole(ProcessRole role);

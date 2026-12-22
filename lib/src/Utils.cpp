@@ -24,13 +24,9 @@ bool CreateEmptyFile(const std::string& filepath) {
 
 timespec CreateTimestamp(float add) {
     timespec ts;
-    clock_gettime(CLOCK_MONOTONIC, &ts);
-    ts.tv_sec = time(NULL) + int(add);
-    ts.tv_nsec += int( (add - (float)int(add)) * NANOSEC_TO_SEC);
-
-    ts.tv_sec += ts.tv_nsec / NANOSEC_TO_SEC;
-    ts.tv_nsec = ts.tv_nsec % NANOSEC_TO_SEC;
-
+    ts.tv_sec = time(NULL) + (long)add;
+    ts.tv_nsec = NANOSEC_TO_SEC - 1L;
+    
     return ts;
 }
 

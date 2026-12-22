@@ -18,6 +18,7 @@ bool ClientProc::pEnterPark() {
     if (m_enteredPark)
         pLeavePark(m_visitedRestaurant);
 
+    pLogMessage("Staje w kolejce do parku!");
     RegisterMQMessage enterMsg;
     enterMsg.mType = RegisterMessageType::ENTER_PARK;
     enterMsg.senderPID = getpid();
@@ -88,9 +89,9 @@ void ClientProc::pLeavePark(bool visitedRestaurant) {
         return;
     }
 
-    auto msg = m_clientQueue->ReceiveMessage(true, r_SHORT_EXCHANGE_TIMEOUT);
+    auto msg = m_clientQueue->ReceiveMessage(true, r_CLIENT_MQ_TIMEOUT);
     if (!msg) {
-        pLogMessage("Wychodzi z parku bez odebrania rachunku (blad komunikacji)!");
+        pLogMessage("Wychodzi z parku bez odebrania rachunku (blad komunikacji - timeout)!");
         return;
     }
 

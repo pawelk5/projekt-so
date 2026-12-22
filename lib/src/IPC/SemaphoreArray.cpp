@@ -83,7 +83,7 @@ bool SemaphoreArray::SemSignal(int semID, int16_t value, bool retryOnInterrupt, 
     bool leave = false;
     time_t endTime = time(NULL) + int(timeout);
     auto tmspc = timespec{ .tv_sec = int(timeout), .tv_nsec = int( (timeout - (float)int(timeout)) * NANOSEC_TO_SEC) };
-
+    
     while (true) {
         int result;
         if (timeout < 0)

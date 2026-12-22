@@ -50,12 +50,13 @@ std::shared_ptr<SharedMemory<SimulationData>> Process::GetSharedMemory() {
     return m_sharedMemory;
 }
 
-void Process::pLogMessage(const std::string& message, bool backupLogToStdout, bool endWorkMessage) {
+void Process::pLogMessage(const std::string& message, LogType logType, bool backupLogToStdout, bool endWorkMessage) {
     auto mq = GetLoggerMQ(m_sharedMemory->GetData()->mainPID, false);
 
     LoggerMQMessage msg;
     msg.senderPID = endWorkMessage ? -1 : getpid();
     msg.senderRole = m_processRole;
+    msg.logType = logType;
     msg.simulationTime = m_sharedMemory->GetData()->simulationTime;
     msg.message = ToArray<LOGGER_MESSAGE_MAX_LENGTH>(message);
     mq->SendMessage(msg);

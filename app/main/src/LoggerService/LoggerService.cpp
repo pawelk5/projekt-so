@@ -16,7 +16,7 @@
 extern sem_t g_loggerInitSem;
 int g_loggerStatus = 0;
 LoggerMQ logger_mq = nullptr;
-std::array<File, 5> t_logFiles { };
+std::array<File, 6> t_logFiles { };
 
 void LoggerThreadCleanup(void* arg) {
     logger_mq = nullptr;
@@ -49,13 +49,22 @@ void* LoggerThread(void* arg) {
             auto msg = logger_mq->ReceiveMessage();
             auto msgStr = CreateLogMessage(*msg);
             
+            if (msg->logType == LogType::PROC_INFO) {
+                if (!t_logFiles.at(1).Write(msgStr))
+                    throw std::runtime_error("write error");
+
+                continue;
+            }
+
             if (!t_logFiles.at(0).Write(msgStr))
                 throw std::runtime_error("write error");
 
-            if (msg->senderRole == ProcessRole::MAIN || (int)msg->senderRole >= t_logFiles.size())
+            int log_file_index = (int)msg->senderRole + 1;
+
+            if (msg->senderRole == ProcessRole::MAIN || log_file_index >= t_logFiles.size())
                 continue;
 
-            if (!t_logFiles.at((int)msg->senderRole).Write(msgStr))
+            if (!t_logFiles.at(log_file_index).Write(msgStr))
                 throw std::runtime_error("write error");
         }
     } catch (const std::exception& e) {

@@ -26,13 +26,13 @@ void SigUsr2(int sig) {
 }
 
 void AttractionProc::CloseAttraction() {
-    pLogMessage("Zamykanie atrakcji " + std::to_string(GetAttractionID()) + "!");
+    pLogMessage("Zamykanie atrakcji " + std::to_string(GetAttractionID() + 1) + "!");
     for (auto it = m_attractionHandlers.begin(); it != m_attractionHandlers.end(); ++it)
         it->second = nullptr;
 }
 
 void AttractionProc::OpenAttraction() {
-    pLogMessage("Otwieranie atrakcji " + std::to_string(GetAttractionID()) + "!");
+    pLogMessage("Otwieranie atrakcji " + std::to_string(GetAttractionID() + 1) + "!");
 }
 
 AttractionProc::AttractionProc()
@@ -79,7 +79,7 @@ void AttractionProc::pInitImpl() {
 
     pSetProcessRole(ProcessRole::ATTRACTION);
 
-    pLogMessage("Atrakcja " + std::to_string(GetAttractionID()) + " rozpoczyna prace!");
+    pLogMessage("Atrakcja " + std::to_string(GetAttractionID() + 1) + " rozpoczyna prace!");
 }
 
 void AttractionProc::Run() {
@@ -97,7 +97,7 @@ void AttractionProc::Run() {
         for (auto& handler : m_attractionHandlers) {
             if (handler.second) {
                 if (handler.second->Finished(m_sharedMemory->GetData()->simulationTime) || handler.second->IsEmpty()) {
-                    pLogMessage("Atrakcja " + std::to_string(GetAttractionID()) +
+                    pLogMessage("Atrakcja " + std::to_string(GetAttractionID() + 1) +
                      ", jednostka " + std::to_string(handler.first - GetFirstHandlerSemaphoreID(GetAttractionID())) + " konczy prace!");
                     handler.second = nullptr;
                 }
@@ -195,7 +195,7 @@ bool AttractionProc::pCreateNewHandler() {
         m_attractionHandlers[newHandlerID] = newHandler;
         m_attractionHandlers[newHandlerID]->StartAttraction(m_sharedMemory->GetData()->simulationTime);
         pLogMessage("Atrakcja " +
-             std::to_string(GetAttractionID()) + " rozpoczyna prace z " 
+             std::to_string(GetAttractionID() + 1) + " rozpoczyna prace z " 
              + std::to_string(m_attractionHandlers[newHandlerID]->GetClientCount()) + "/" +
               std::to_string(cm_attractionConfig.maxClientsPerHandler) + " klientami!");
         return true;
@@ -243,13 +243,13 @@ bool AttractionProc::pRegisterClient(const AttractionMQMessage& message, std::sh
 
         if (msg->mType == ClientMessageType::ACK) {
             // TODO
-            pLogMessage("Klient " + std::to_string(replyPID) + " wchodzi do atrakcji " + std::to_string(GetAttractionID()) + "!");
+            pLogMessage("Klient " + std::to_string(replyPID) + " wchodzi do atrakcji " + std::to_string(GetAttractionID() + 1) + "!");
             handler->AddClient(replyPID, msgContent.hasChild);
         }
     } catch (const std::exception& e) {
         // client left the queue before response
         pLogMessage("Przy obsludze klienta " + std::to_string(replyPID) + " nastapil blad w komunikacji!");
-        pLogMessage((std::string)"BLAD: " + e.what());
+        pLogMessage("BLAD: " + (std::string)e.what());
     }
 
     m_replyMQ = nullptr;

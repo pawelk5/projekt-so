@@ -48,7 +48,7 @@ bool ClientProc::pVisitRestaurant() {
 bool ClientProc::pEnterRestaurant() {
     //if (!m_sharedMemory->GetData()->isOpen)
     //    return false;
-
+    pLogMessage("Staje w kolejce do restauracji!");
     RestaurantMQMessage enterMsg;
     enterMsg.mType = RestaurantMessageType::ENTER_RESTAURANT;
     enterMsg.senderPID = getpid();
