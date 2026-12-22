@@ -39,20 +39,26 @@ Klient obsługuje sygnał `SIGUSR1` - sygnał ewakuacji.
 
 ## Wykorzystane mechanizmy IPC
 ### Zestaw semaforów (SystemV)
-Klasa `SemaphoreArray` zarządzająca zbiorem semaforów. Dodatkowo istnieją struktury reprezentujące pojedynczy semafor (`SemaphoreStruct`) oraz `SemaphoreLock`, który pozwala w prosty sposób zablokować zasób (np. pamięć dzieloną) w celu wykonania operacji w sekcji krytycznej.
+Klasa [`SemaphoreArray`](../lib/include/IPC/SemaphoreArray.hpp) zarządzająca zbiorem semaforów. Dodatkowo istnieją struktury reprezentujące pojedynczy semafor (`SemaphoreStruct`) oraz `SemaphoreLock`, który pozwala w prosty sposób zablokować zasób (np. pamięć dzieloną) w celu wykonania operacji w sekcji krytycznej.
+
+W ramach klasy wywoływane są funkcje systemowe `ftok()`, `semget()`, `semop()`, `semtimedop()` i `semctl()`.
 
 ### Pamięć współdzielona (SystemV)
-Klasa `SharedMemory` zarządza pamięcią współdzieloną. Do obiektu tej klasy można przekazać semafor, który ma być wykorzystywany do synchronizacji operacji zapisu i odczytu.
+Klasa [`SharedMemory`](../lib/include/IPC/SharedMemory.hpp) zarządza pamięcią współdzieloną. Do obiektu tej klasy można przekazać semafor, który ma być wykorzystywany do synchronizacji operacji zapisu i odczytu. 
+
+W ramach klasy wywoływane są funkcje systemowe `ftok()`, `shmget()`, `shmat()`, `shmdt()`, `shmctl()`.
 
 ### Kolejki komunikatów (POSIX)
-Klasa `MessageQueue` pozwala tworzyć kolejki komunikatów i nimi zarządzać.
+Klasa [`MessageQueue`](../lib/include/IPC/MessageQueue.hpp) pozwala tworzyć kolejki komunikatów i nimi zarządzać.
 
 Różne typy kolejek są zdefiniowane w plikach nagłówkowych w katalogu [MessageTypes](../lib/include/MessageTypes/), i dodatkowo [istnieją funkcje](../lib/include/PredefinedMQ.hpp), które umożliwiają tworzenie kolejek tych typów.
+
+W ramach klasy wywoływane są funkcje systemowe `mq_open()`, `mq_close()`, `mq_unlink()`, `mq_timedsend()`, `mq_send()`, `mq_timedreceive()`, `mq_receive()` i `mq_getattr()`.
 
 ### Sygnały
 Sygnały są obsługiwane przez procesy kierownika, atrakcji, restauracji oraz klienta.
 
-Funkcja do tworzenia handlerów znajduje się w pliku [Utils.hpp](../lib/include/Utils.hpp).
+Funkcja do tworzenia handlerów znajduje się w pliku [CreateSignalHandler](../lib/include/IPC/Signal.hpp). Funkcja wywołuje funkcję systemową `sigaction()`.
 
 ## Wykorzystane mechanizmy synchronizacji wątków
 ### Semafor POSIX (sem_t)
@@ -70,3 +76,6 @@ Program tworzy główny plik z logami oraz dodatkowe pliki odpowiadają typowi p
 - client.log - plik zawierający logi procesów klientów
 
 Pliki są obiektami klasy [`File`](../lib/include/File.hpp) - warstwa abstrakcji nad `open()` i `close()`.
+
+## Tworzenie procesów
+Wszystkie procesy poza głównym są tworzone przez proces `park-main` z wykorzystaniem funkcji [CreateProcess](../lib/include/Utils.hpp), który wywołuje funkcje systemowe `fork()` oraz `execl()`. Procesy klientów są generowane losowo w pętli przez proces `park-main`.
