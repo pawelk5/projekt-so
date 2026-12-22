@@ -43,6 +43,9 @@ Klasa [`SemaphoreArray`](../lib/include/IPC/SemaphoreArray.hpp) zarządzająca z
 
 W ramach klasy wywoływane są funkcje systemowe `ftok()`, `semget()`, `semop()`, `semtimedop()` i `semctl()`.
 
+### Semafory POSIX
+Semafory POSIX w tym projekcie zostały wykorzystane do synchronizacji inicjalizacji wątków loggera, zegara symulacji i głównego wątku procesu `park-main`. Wykorzystane zostały funkcje systemowe `sem_init()`, `sem_post()` ,`sem_wait()`, `sem_destroy()`.
+
 ### Pamięć współdzielona (SystemV)
 Klasa [`SharedMemory`](../lib/include/IPC/SharedMemory.hpp) zarządza pamięcią współdzieloną. Do obiektu tej klasy można przekazać semafor, który ma być wykorzystywany do synchronizacji operacji zapisu i odczytu. 
 
