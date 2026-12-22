@@ -207,6 +207,7 @@ bool CashierProc::pRegisterClient(const RegisterMQMessage& message) {
                 .vip = msgContent.isVip,
 
                 .entryTime = m_sharedMemory->GetData()->simulationTime,
+                .childAge = msgContent.childAge,
                 .ticketType = msgContent.ticketType
             };
             m_clientCounter += msgContent.hasChild + 1;
@@ -228,7 +229,7 @@ float CashierProc::pCalculatePrice(pid_t pid, bool usedRestaurant) {
     float price = ct_ticketData.price;
 
     // ticket for child
-    if (ct_clientData.hasChild)
+    if (ct_clientData.hasChild && ct_clientData.childAge >= 2)
         price *= 1.5f;
 
     if (usedRestaurant)

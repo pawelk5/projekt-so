@@ -8,6 +8,7 @@ struct EnterPark {
     bool hasChild;
     bool isVip;
 
+    int childAge;
     TicketType ticketType;
 };
 

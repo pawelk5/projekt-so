@@ -22,7 +22,7 @@ bool ClientProc::pEnterPark() {
     RegisterMQMessage enterMsg;
     enterMsg.mType = RegisterMessageType::ENTER_PARK;
     enterMsg.senderPID = getpid();
-    enterMsg.content = EnterPark{ .hasChild=m_data.hasChild, .isVip=m_data.isVip, .ticketType=m_data.ticketType };
+    enterMsg.content = EnterPark{ .hasChild=m_data.hasChild, .isVip=m_data.isVip, .childAge=m_data.childData.age, .ticketType=m_data.ticketType };
 
     if (!pGetRegisterMQ(false))
         return false;
